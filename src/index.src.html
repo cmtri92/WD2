@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Dominion II</title>
+<meta name="claude:search" content="A turn-based world-domination strategy game in the style of the classic Flash game World Domination 2. Lead one of up to five nations, pick two actions per turn from nine menus (resources, production, technology, mass media, direct and prepared attacks, defense, propaganda, diplomacy) and wipe out rival populations with rockets, bioloads, spies and satellites. Metallic military command-console interface with an island world map and animated battles.">
+<style>
+:root{--or:#f7931e;--or2:#ffb347;--lcd:#9be04f;--dark:#16191c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07090b;overflow:hidden;font-family:Verdana,Tahoma,Arial,sans-serif;color:#dfe3e6;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1100px;height:800px;transform-origin:center center;background:#24282c;
+ background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px),linear-gradient(180deg,#30353a,#1c1f22);box-shadow:0 0 40px #000}
+.metal{background:linear-gradient(180deg,#5b636b 0%,#3d4349 45%,#2b3035 100%);border:2px solid #111416;border-radius:6px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -3px 8px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.6);position:absolute}
+.rivets::before,.rivets::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9ced3,#5d646b 60%,#222 100%);top:5px;left:5px;box-shadow:calc(var(--w,100px) - 17px) 0 0 0 #7d858c}
+.rivets::after{top:auto;bottom:5px}
+.lbl{position:absolute;font-size:9px;letter-spacing:2px;color:#9aa3ab;text-align:center;width:100%;text-shadow:0 1px 0 #000}
+.recess{position:absolute;background:#0f1214;border-radius:4px;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.12)}
+/* logo */
+#logo{left:8px;top:8px;width:186px;height:100px;--w:186px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#logo .t1{font:900 22px/1 Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#e9edf0;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8)}
+#logo .t2{font:900 21px/1 Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#e9edf0;text-shadow:0 2px 0 #000;margin-top:2px}
+#logo .big2{position:absolute;right:8px;top:6px;font:900 74px/1 Impact,'Arial Black';color:var(--or);opacity:.95;text-shadow:0 3px 0 #7a3c00,0 0 14px rgba(247,147,30,.5);transform:skewX(-8deg)}
+#logo .tx{position:relative;margin-right:40px;text-align:left}
+/* main panel */
+#mainPanel{left:8px;top:116px;width:186px;height:396px;--w:186px}
+.abtn{position:absolute;left:10px;width:166px;height:32px;border-radius:4px;cursor:pointer;display:flex;align-items:center;
+ background:linear-gradient(180deg,#8b939a,#5e666d 50%,#4a5157);border:1px solid #1a1d20;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+ font:bold 11px Verdana;letter-spacing:.5px;color:#fff;text-shadow:0 1px 1px #000;padding-left:9px}
+.abtn .knob{position:absolute;right:-6px;top:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d4d9dd,#6c747b 55%,#2a2e32);border:1px solid #111;box-shadow:0 1px 2px #000}
+.abtn .knob::after{content:"";position:absolute;left:8px;top:8px;width:6px;height:6px;border-radius:50%;background:#30363b;box-shadow:inset 0 1px 1px #000}
+.abtn.sel{background:linear-gradient(180deg,#ffc25e,#f7931e 50%,#c96b00);color:#fff}
+.abtn.sel .knob::after,.abtn.done .knob::after{background:#ffb02e;box-shadow:0 0 6px #ff9d00}
+.abtn.done{background:linear-gradient(180deg,#757d84,#4a5056 50%,#3a3f44);color:#c7ccd0}
+.abtn.dis{opacity:.45;cursor:not-allowed}
+.abtn .bio{margin-left:auto;margin-right:24px;color:#7dff4f;font-size:13px}
+.abtn:hover:not(.dis){filter:brightness(1.12)}
+/* info panel */
+#infoPanel{left:8px;top:520px;width:186px;height:178px;--w:186px}
+#infoPanel .recess{left:10px;top:20px;width:164px;height:146px;padding:7px 8px;font-size:11px}
+.funds{color:#fff;font-weight:bold;margin-bottom:6px;font-size:12px}
+.funds span{color:var(--or2)}
+.bar{display:flex;align-items:center;font-size:10px;height:17px;color:#cfd5da}
+.bar b{font-weight:normal;width:74px}
+.bar i{flex:1;height:7px;background:#2b2f33;border:1px solid #000;position:relative}
+.bar i u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff3b1f,#ffd21e)}
+.popline{font-size:10px;color:#9fb0bd;margin-top:6px}
+#scorePanel{left:8px;top:706px;width:186px;height:86px;--w:186px}
+#scorePanel .recess{left:24px;top:22px;width:138px;height:34px;display:flex;align-items:center;justify-content:center;font:bold 20px 'Courier New',monospace;color:var(--lcd);text-shadow:0 0 6px rgba(155,224,79,.6)}
+#turnLbl{position:absolute;bottom:6px;width:100%;text-align:center;font-size:10px;color:#aab3ba}
+/* top */
+#topPanel{left:202px;top:8px;width:676px;height:118px;--w:676px}
+.leader{position:absolute;top:10px;width:156px;height:76px;cursor:pointer;overflow:hidden}
+.leader .portrait{position:absolute;left:4px;top:4px;width:62px;height:68px;border:1px solid #000;border-radius:3px;overflow:hidden}
+.leader .lname{position:absolute;left:72px;top:5px;right:4px;font-size:8.5px;font-weight:bold;line-height:1.2}
+.leader .lpop{position:absolute;left:72px;top:46px;font-size:9px;color:#aeb8c0}
+.leader .mood{position:absolute;left:72px;bottom:7px;right:6px;height:7px;background:linear-gradient(90deg,#e0281b,#e7c11d,#30c23b);border:1px solid #000}
+.leader .mood u{position:absolute;top:-3px;width:3px;height:11px;background:#fff;box-shadow:0 0 2px #000}
+.leader .cf{position:absolute;right:5px;top:46px;font-size:8px;color:#7dd3ff;font-weight:bold}
+.leader.dead{filter:grayscale(1) brightness(.5)}
+.leader.dead::after{content:"ELIMINATED";position:absolute;left:0;right:0;top:30px;text-align:center;color:#ff4a3a;font:bold 13px Impact;letter-spacing:2px;transform:rotate(-10deg)}
+#ticker{left:12px;top:90px;width:648px;height:20px;font-size:11px;color:var(--lcd);padding:3px 8px;white-space:nowrap;overflow:hidden;font-family:'Courier New',monospace;font-weight:bold}
+/* screen */
+#screenFrame{left:202px;top:132px;width:676px;height:508px;--w:676px}
+#screen{position:absolute;left:8px;top:8px;width:660px;height:495px;overflow:hidden;border-radius:3px;background:#0b2740;box-shadow:inset 0 0 0 2px #000}
+#map{position:absolute;left:0;top:0;width:660px;height:495px}
+#screenLbl{position:absolute;bottom:-1px;left:0;width:100%;font-size:8px;letter-spacing:2px;color:#9aa3ab;text-align:center}
+.city{cursor:pointer}
+.city .plab{font:bold 9px Verdana;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:2.5px}
+.city .nlab{font:8px Verdana;fill:#e8eef3;paint-order:stroke;stroke:#000;stroke-width:2px}
+.city.targetable:hover .ring{stroke:#fff;stroke-width:3}
+.city .ring{fill:none;stroke:transparent;stroke-width:2}
+.city.targetable .ring{stroke:#ff4d2e;stroke-dasharray:4 3;animation:spin 3s linear infinite}
+.city.chosen .ring{stroke:#ffd21e;stroke-width:3;stroke-dasharray:none}
+@keyframes spin{to{stroke-dashoffset:-28}}
+/* menus */
+.menu{position:absolute;left:34px;top:26px;width:592px;height:440px;border:3px solid var(--or);border-radius:6px;background:#1b1e21;box-shadow:0 0 0 2px #000,0 10px 30px rgba(0,0,0,.8);display:flex;flex-direction:column;z-index:20}
+.menu .mh{height:34px;background:linear-gradient(180deg,#ffb347,#f7931e 55%,#d47100);display:flex;align-items:center;padding:0 12px;font:bold 17px 'Arial Black',Verdana;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.5px}
+.menu .mh .bud{margin-left:auto;font:bold 11px Verdana;color:#222;text-shadow:none;background:rgba(255,255,255,.55);padding:3px 8px;border-radius:3px}
+.menu .mb{flex:1;padding:12px 14px;overflow:auto;font-size:11px;background:radial-gradient(ellipse at top,#2c3136,#191c1f)}
+.menu .mf{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(180deg,#2e3337,#1d2023);border-top:1px solid #000}
+.mbtn{min-width:96px;height:28px;border-radius:4px;border:1px solid #000;cursor:pointer;font:bold 11px Verdana;color:#fff;text-shadow:0 1px 1px #000;
+ background:linear-gradient(180deg,#5b9de8,#2a63b8 55%,#1c4688);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.mbtn.grey{background:linear-gradient(180deg,#8b939a,#5e666d 55%,#454b51)}
+.mbtn.or{background:linear-gradient(180deg,#ffc25e,#f7931e 55%,#c96b00)}
+.mbtn:disabled{opacity:.4;cursor:not-allowed}
+.box{background:#101315;border:1px solid #000;border-radius:4px;box-shadow:inset 0 1px 3px #000;padding:8px 10px;margin-bottom:8px}
+.box h4{margin:0 0 6px;font-size:11px;color:var(--or2);letter-spacing:1px}
+.big{font:bold 22px Verdana;color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wcard{background:linear-gradient(180deg,#3a4046,#24282c);border:1px solid #000;border-radius:4px;padding:6px 7px;cursor:pointer;position:relative;min-height:54px}
+.wcard .wn{font-weight:bold;font-size:10px;color:#fff}
+.wcard .ws{font-size:9px;color:#aab3ba;margin-top:3px}
+.wcard .wi{position:absolute;right:6px;top:5px;font:bold 11px Verdana;color:var(--or2)}
+.wcard.sel{border-color:var(--or);box-shadow:0 0 0 2px var(--or) inset;background:linear-gradient(180deg,#5a4024,#2d2218)}
+.wcard.dis{opacity:.35;cursor:not-allowed}
+table.prod{width:100%;border-collapse:collapse;font-size:10px}
+table.prod td,table.prod th{padding:3px 5px;border-bottom:1px solid #2a2f34;text-align:left}
+table.prod th{color:var(--or2);font-size:9px;letter-spacing:1px}
+table.prod tr.cat td{color:#8fb6d9;font-weight:bold;padding-top:7px;font-size:9px;letter-spacing:1px}
+.pm{width:20px;height:18px;border:1px solid #000;border-radius:3px;background:linear-gradient(180deg,#7a838a,#4a5056);color:#fff;font-weight:bold;cursor:pointer;line-height:14px;padding:0}
+.pm:disabled{opacity:.3}
+.tgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.tcol h5{margin:0 0 4px;font-size:8px;color:#8fb6d9;text-align:center;letter-spacing:.5px;height:20px}
+.tbox{height:64px;border-radius:4px;border:1px solid #000;margin-bottom:5px;padding:4px;font-size:8px;line-height:1.2;text-align:center;display:flex;flex-direction:column;justify-content:center;cursor:pointer;background:#2a2f34;color:#7d868e}
+.tbox b{display:block;font-size:10px;color:inherit;margin-top:3px}
+.tbox.inv{background:linear-gradient(180deg,#2f6a2a,#1d3f1a);color:#c9f7bf}
+.tbox.av{background:linear-gradient(180deg,#5a4a33,#33291b);color:#ffd9a0}
+.tbox.sel{background:linear-gradient(180deg,#ffc25e,#d47100);color:#fff;box-shadow:0 0 6px var(--or)}
+.tbox.lock{cursor:not-allowed}
+.tbox.empty{visibility:hidden}
+.dopt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lchoose{display:flex;gap:6px;margin-bottom:8px}
+.lchoose .wcard{flex:1;display:flex;gap:6px;align-items:center}
+.lchoose .pt{width:38px;height:42px;border:1px solid #000;flex:none;overflow:hidden;border-radius:3px}
+.note{color:#aab3ba;font-size:10px;line-height:1.45}
+.warn{color:#ff7a5c}
+.good{color:#9be04f}
+#banner{position:absolute;left:0;right:0;top:0;height:30px;background:rgba(0,0,0,.75);color:#ffd21e;font:bold 12px Verdana;display:flex;align-items:center;justify-content:center;gap:12px;z-index:15;border-bottom:2px solid var(--or)}
+#banner button{height:22px;min-width:70px}
+/* bottom */
+#bottomPanel{left:202px;top:646px;width:676px;height:146px;--w:676px}
+#msgBox{left:12px;top:8px;width:648px;height:62px;padding:5px 9px;font:bold 11px 'Courier New',monospace;color:var(--lcd);overflow-y:auto;line-height:1.35}
+#msgBox .m-bad{color:#ff8a6a}#msgBox .m-good{color:#b6ff7a}#msgBox .m-info{color:#8fd3ff}
+.tube{position:absolute;top:92px;width:226px;height:44px;border-radius:24px;cursor:pointer;background:linear-gradient(180deg,#9aa2a9,#596168 40%,#3b4146 60%,#6d757c);border:2px solid #111;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font:bold 12px Verdana;color:#d6dbdf;text-shadow:0 1px 1px #000}
+.tube.full{background:linear-gradient(180deg,#ffd38a,#f7931e 40%,#c96b00 60%,#ffb347);color:#fff;box-shadow:0 0 12px rgba(247,147,30,.6),inset 0 2px 3px rgba(255,255,255,.5)}
+.tube.skip{color:#ffb3a3}
+.tubel{position:absolute;top:76px;font-size:9px;letter-spacing:2px;color:#9aa3ab;width:226px;text-align:center}
+#confirm{position:absolute;left:510px;top:84px;width:150px;height:56px;border-radius:8px;border:2px solid #000;cursor:pointer;
+ background:repeating-linear-gradient(-45deg,#f2c300 0 10px,#1b1b1b 10px 20px);display:flex;align-items:center;justify-content:center}
+#confirm span{background:linear-gradient(180deg,#666e75,#2e3338);padding:7px 14px;border-radius:5px;border:1px solid #000;font:bold 13px Verdana;color:#fff;letter-spacing:1px}
+#confirm.ready span{background:linear-gradient(180deg,#7ad35a,#2f8a20);box-shadow:0 0 10px #7dff4f}
+#confirm.off{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+/* right */
+#rightPanel{left:884px;top:8px;width:208px;height:784px;--w:208px}
+.rbtns{position:absolute;left:12px;top:22px;display:flex;gap:6px;flex-wrap:wrap;width:184px}
+.rbtns .mbtn{min-width:0;flex:1;height:24px;font-size:9px}
+#intel{left:10px;top:100px;width:188px;height:326px;padding:6px;overflow:auto}
+.irow{border-bottom:1px solid #22272b;padding:5px 2px;font-size:9.5px}
+.irow .in{font-weight:bold;display:flex;align-items:center;gap:5px}
+.irow .sw{width:10px;height:10px;border:1px solid #000;border-radius:2px}
+.irow .id{color:#9fb0bd;margin-top:2px;line-height:1.35}
+#log{left:10px;top:452px;width:188px;height:262px;padding:6px;overflow:auto;font-size:9.5px;line-height:1.35;color:#c5cdd3}
+#log .lt{color:var(--or2);font-weight:bold;margin-top:4px}
+.toggles{position:absolute;left:12px;bottom:14px;width:184px;display:flex;gap:6px}
+.toggles .mbtn{min-width:0;flex:1;height:24px;font-size:9px}
+/* overlays */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.82);z-index:50;display:flex;align-items:center;justify-content:center}
+.dlg{width:640px;border:3px solid var(--or);border-radius:8px;background:#1b1e21;box-shadow:0 0 40px #000}
+.dlg .mh{height:40px;background:linear-gradient(180deg,#ffb347,#f7931e 55%,#d47100);display:flex;align-items:center;padding:0 14px;font:bold 18px 'Arial Black';color:#fff;text-shadow:0 1px 2px #000}
+.dlg .mb{padding:14px 16px;font-size:12px;background:radial-gradient(ellipse at top,#2c3136,#191c1f);max-height:560px;overflow:auto}
+.dlg .mf{padding:10px 14px;display:flex;justify-content:flex-end;gap:10px;background:#1d2023;border-top:1px solid #000}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.opt .wcard{min-height:0;padding:8px 12px;font-weight:bold}
+.colorsw{width:34px;height:34px;border-radius:5px;border:2px solid #000;cursor:pointer}
+.colorsw.sel{outline:3px solid #fff}
+#titleScreen h1{font:900 54px/1 Impact,'Arial Black';margin:0;color:#e9edf0;text-shadow:0 3px 0 #000;letter-spacing:2px}
+#titleScreen h1 em{font-style:normal;color:var(--or);text-shadow:0 3px 0 #7a3c00,0 0 18px rgba(247,147,30,.6)}
+.help h3{color:var(--or2);margin:12px 0 4px;font-size:13px}
+.help p,.help li{line-height:1.5;color:#cfd5da;font-size:11.5px}
+.help td{padding:2px 8px;font-size:11px;border-bottom:1px solid #2a2f34}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(3px,-1px)}}
+
+#fx,#mapTop{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#map{background:#0b2740}
+.atlas{font:bold 11px Georgia,'Times New Roman',serif;letter-spacing:3px;fill:rgba(255,255,255,.62);paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:2px}
+.city .plab{font:bold 9px Verdana;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:2.6px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.metal{background-image:var(--metal),linear-gradient(180deg,#646c74 0%,#40464c 45%,#2a2f34 100%);background-size:256px 256px,100% 100%;background-blend-mode:overlay,normal}
+.abtn{background-image:var(--metal),linear-gradient(180deg,#9aa2a9,#626a71 50%,#4a5157);background-size:256px,100%;background-blend-mode:overlay,normal}
+.abtn.sel{background-image:linear-gradient(180deg,#ffc25e,#f7931e 50%,#c96b00)}
+#stage{background-image:var(--metal),linear-gradient(180deg,#30353a,#1c1f22);background-blend-mode:overlay,normal}
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){.pulse,.city.targetable .ring{animation:none}}
+
+/* ---------- ICONS ---------- */
+.ic{width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;margin-right:.3em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));overflow:visible}
+.abtn .aic{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 7px 0 -4px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a5258,#1c2023);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.2)}
+.abtn .aic .ic{width:21px;height:21px;margin:0}
+.abtn.sel .aic{background:radial-gradient(circle at 40% 35%,#fff3d0,#ffb347);box-shadow:0 0 8px #ffcf70}
+.abtn .bio .ic{width:18px;height:18px}
+.tube{gap:6px}.tube .ic{width:28px;height:28px;margin:0}.tube .tempty{opacity:.55;font-size:9px;letter-spacing:2px}
+#confirm span{display:flex;align-items:center}#confirm .ic{width:18px;height:18px}
+#iScore .ic{width:24px;height:24px;margin-right:8px}
+#turnLbl .ic{width:13px;height:13px}
+.funds{display:flex;align-items:center;gap:6px;font-size:14px}.funds .ic{width:24px;height:24px;margin:0}
+.bar b{display:flex;align-items:center}.bar b .ic{width:14px;height:14px;margin-right:4px}
+#iPop{display:flex;flex-direction:column;gap:2px}#iPop .ic{width:13px;height:13px}
+.leader .lpop{display:flex;align-items:center;gap:2px;white-space:nowrap}.leader .lpop .ic{width:12px;height:12px;margin:0 1px 0 3px}.leader .lpop .ic:first-child{margin-left:0}
+.leader .lmood{position:absolute;right:5px;top:26px}.leader .lmood .ic{width:19px;height:19px;margin:0}
+.leader .cf{top:28px;right:27px;display:flex;align-items:center}.leader .cf .ic{width:14px;height:14px;margin:0}
+.irow.gone{opacity:.45}.irow .in .ic{width:13px;height:13px}
+.istats{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:3px;color:#c5cfd6;font-size:9.5px}.istats span{display:inline-flex;align-items:center}.istats .ic{width:12px;height:12px;margin-right:2px}
+.ialert{display:flex;align-items:center;gap:2px;color:#ff8a6a;font-weight:bold;margin-top:3px;font-size:9px}.ialert .ic{width:14px;height:14px;margin:0}
+.chip{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:1px 5px;font-size:9px;color:#dfe5ea;white-space:nowrap}
+.chip .ic{width:12px;height:12px;margin:0}.chip.good{border-color:rgba(155,224,79,.5)}
+.lrow,.mrow{display:flex;gap:5px;align-items:flex-start;margin:2px 0}.lrow .ic{width:14px;height:14px;margin:0}.mrow .ic{width:16px;height:16px;margin:0;flex:none}
+.menu .mh .mhi{display:flex;width:30px;height:30px;margin-right:8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff7e0,#ffcf70);align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.menu .mh .mhi .ic{width:22px;height:22px;margin:0}.menu .mh .bud{display:flex;align-items:center}.menu .mh .bud .ic{width:15px;height:15px}
+.mbtn{display:inline-flex;align-items:center;justify-content:center}.mbtn .ic{width:15px;height:15px}
+#banner .ic{width:20px;height:20px}
+.wcard{display:flex;gap:7px;align-items:center}
+.wico{width:42px;height:42px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 30%,#4d565e,#15181b);box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.15)}
+.wico .ic{width:32px;height:32px;margin:0}
+.wcard.sel .wico{background:radial-gradient(circle at 40% 30%,#7a5a2a,#2a1a08);box-shadow:0 0 0 1px var(--or)}
+.wtx{flex:1;min-width:0}.wcard .wi{top:4px}
+.pips{display:inline-flex;gap:2px;margin:2px 0}.pips i{width:7px;height:7px;border-radius:50%;background:#2a2f34;border:1px solid #000}.pips i.on{background:radial-gradient(circle at 35% 35%,#ffe3a0,#f7931e)}
+.wchips{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.tbox{height:76px;gap:1px}.tbox .tico .ic{width:24px;height:24px;margin:0}.tbox b{display:flex;align-items:center;justify-content:center}.tbox b .ic{width:12px;height:12px}
+.tbox.lock .tico{filter:grayscale(1);opacity:.5}
+table.prod td.pn{display:flex;align-items:center;gap:4px}table.prod td.pn .ic{width:22px;height:22px;margin:0}table.prod .cat .ic{width:14px;height:14px}
+.srow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.srow .ic{width:18px;height:18px;margin:0}
+.tcard{flex-direction:column;justify-content:center;min-width:96px;text-align:center;gap:4px!important}.tcard .stars{display:flex;justify-content:center}.tcard .stars .ic{width:17px;height:17px;margin:0 -1px}
+.lchoose .ws .ic{width:13px;height:13px}.dopt .ws .ic{width:12px;height:12px}
+.rbtns .ic,.toggles .ic{width:15px;height:15px}
+#ticker{display:flex;align-items:center}
+body.mob .abtn{flex-direction:column;gap:2px}body.mob .abtn .aic{margin:0;width:26px;height:26px}body.mob .abtn .al{font-size:9px}
+body.mob .tbox{height:80px}
+
+#stock{left:10px;top:68px;width:188px;height:300px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.stile{position:relative;border-radius:5px;background:radial-gradient(circle at 40% 30%,#3d454c,#14171a);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.stile .ic{width:26px;height:26px;margin:0}.stile b{position:absolute;right:3px;bottom:1px;font:bold 10px Verdana;color:#fff;text-shadow:0 1px 2px #000}
+.stile i{position:absolute;left:3px;top:1px;font:bold 7px Verdana;color:#ffb347;font-style:normal}
+.stile.has{background:radial-gradient(circle at 40% 30%,#5a4a2a,#1d1508);box-shadow:inset 0 0 0 1px rgba(247,147,30,.6)}
+.stile.locked>.ic:first-child{filter:grayscale(1) brightness(.45)}.stile .lk{position:absolute;width:12px!important;height:12px!important;right:2px;bottom:2px}
+.stile.biod{box-shadow:inset 0 0 0 1px #7dff4f}.stile:hover{filter:brightness(1.25)}
+.tabs{position:absolute;left:10px;top:376px;width:188px;display:flex;gap:3px}
+.tab{flex:1;height:22px;border:1px solid #000;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#59626a,#30363b);color:#aab3ba;font:bold 8.5px Verdana;letter-spacing:.5px;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,#ffc25e,#d47100);color:#fff}
+#intel,#log{top:398px!important;height:330px!important}
+body.mob #stock{position:relative;left:auto;top:auto;width:auto;height:auto;grid-template-columns:repeat(7,minmax(0,1fr))}body.mob .stile{height:44px}
+body.mob .tabs{position:relative;left:auto;top:auto;width:auto;margin-top:8px}body.mob .tab{height:36px;font-size:10px}
+body.mob #intel,body.mob #log{top:auto!important;height:auto!important}
+/* ---------- MOBILE LAYOUT ---------- */
+body.mob{overflow-x:hidden;overflow-y:auto;height:auto}html:has(body.mob){overflow-x:hidden}
+body.mob #stage{position:relative;left:0;top:0;width:100%;height:auto;transform:none!important;display:flex;flex-direction:column;gap:6px;padding:6px;box-shadow:none}
+body.mob #stage>.metal{position:relative;left:auto;top:auto;width:auto;height:auto}
+body.mob .rivets::before,body.mob .rivets::after{display:none}
+body.mob .lbl{position:static!important;display:block;padding:5px 0 4px;width:auto}
+body.mob #logo{order:1;flex-direction:row;padding:8px 12px;justify-content:flex-start;min-height:0}
+body.mob #logo .tx{display:flex;gap:6px;margin:0}body.mob #logo .t1,body.mob #logo .t2{font-size:20px;margin:0}
+body.mob #logo .big2{position:static;font-size:30px;margin-left:6px;order:2}
+body.mob #topPanel{order:2;padding:6px}
+body.mob #leaders{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}
+body.mob .leader{position:relative!important;left:auto!important;top:auto;flex:none;width:168px;scroll-snap-align:start}
+body.mob .leader.recess:empty{display:none}
+body.mob #ticker{position:relative;left:auto;top:auto;width:auto;margin-top:6px;white-space:normal;height:auto;min-height:20px}
+body.mob #screenFrame{order:3;padding:4px}
+body.mob #screen{position:relative;left:0;top:0;width:100%;height:auto;aspect-ratio:4/3}body.mob #map{width:100%;height:100%}
+body.mob #mainPanel{order:4;padding:0 8px 8px}
+body.mob #actionBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.mob .abtn{position:relative;left:auto;top:auto!important;width:auto;height:46px;padding:0 4px;justify-content:center;text-align:center;font-size:10px;letter-spacing:0;line-height:1.15}
+body.mob .abtn .knob{display:none}body.mob .abtn .bio{position:absolute;right:4px;top:2px;margin:0}
+body.mob #bottomPanel{order:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px}
+body.mob .tubel{display:none}
+body.mob .tube{position:relative;left:auto!important;top:auto;width:auto;height:48px;font-size:11px;padding:0 6px;text-align:center}
+body.mob #confirm{position:relative;left:auto;top:auto;width:auto;height:58px;grid-column:1/3}
+body.mob #confirm span{font-size:16px;padding:9px 28px}
+body.mob #msgBox{position:relative;left:auto;top:auto;width:auto;height:auto;max-height:150px;min-height:60px;grid-column:1/3;order:5}
+body.mob #infoPanel{order:6;padding:0 8px 8px}
+body.mob #infoPanel .recess{position:relative;left:auto;top:auto;width:auto;height:auto}
+body.mob #scorePanel{order:7;padding:0 8px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body.mob #scorePanel .lbl{width:100%}
+body.mob #scorePanel .recess{position:relative;left:auto;top:auto;width:140px;height:38px}
+body.mob #turnLbl{position:static;width:auto}
+body.mob #rightPanel{order:8;padding:0 8px 8px}
+body.mob .rbtns{position:relative;left:auto;top:auto;width:auto}
+body.mob .rbtns .mbtn,body.mob .toggles .mbtn{height:40px;font-size:11px}
+body.mob #intel,body.mob #log{position:relative;left:auto;top:auto;width:auto;height:auto;max-height:280px}
+body.mob .toggles{position:relative;left:auto;bottom:auto;width:auto;margin-top:8px}
+body.mob .menu{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;border-radius:0;border-width:0 0 0 0;z-index:100}
+body.mob .menu .mh{font-size:15px;height:46px;flex-wrap:wrap}body.mob .menu .mf{height:60px}
+body.mob .mbtn{min-height:40px;min-width:110px}
+body.mob .wgrid,body.mob .dopt{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mob .tgrid{min-width:600px}
+body.mob .lchoose{flex-wrap:wrap}body.mob .lchoose .wcard{flex:1 1 140px}
+body.mob .menu .row{flex-wrap:wrap}
+body.mob .pm{width:30px;height:28px}
+body.mob .overlay{position:fixed}
+body.mob .dlg{width:auto!important;max-width:96vw;max-height:94vh;overflow:auto}
+body.mob #titleScreen h1{font-size:34px}
+body.mob #banner{position:fixed;top:auto;bottom:0;height:56px;font-size:13px;z-index:110}
+body.mob #banner button{height:40px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- LEFT -->
+  <div id="logo" class="metal rivets"><div class="big2">2</div><div class="tx"><div class="t1">WORLD</div><div class="t2">DOMINION</div></div></div>
+  <div id="mainPanel" class="metal rivets"><div class="lbl" style="top:4px">MAIN PANEL</div><div id="actionBtns"></div></div>
+  <div id="infoPanel" class="metal rivets"><div class="lbl" style="top:5px">INFO PANEL</div>
+    <div class="recess">
+      <div class="funds"><span id="fIco"></span><span id="iFunds">$ 0</span></div>
+      <div class="bar"><b data-i="tech">technology</b><i><u id="bTech"></u></i></div>
+      <div class="bar"><b data-i="propaganda">propaganda</b><i><u id="bProp"></u></i></div>
+      <div class="bar"><b data-i="pop">population</b><i><u id="bPop"></u></i></div>
+      <div class="bar"><b data-i="eye">spy</b><i><u id="bSpy"></u></i></div>
+      <div class="popline" id="iPop"></div>
+    </div>
+  </div>
+  <div id="scorePanel" class="metal rivets"><div class="lbl" style="top:5px">SCORE</div><div class="recess" id="iScore">0</div><div id="turnLbl">TURN 1</div></div>
+  <!-- TOP -->
+  <div id="topPanel" class="metal rivets"><div id="leaders"></div><div id="ticker" class="recess">Welcome to World Dominion II, commander</div></div>
+  <!-- SCREEN -->
+  <div id="screenFrame" class="metal rivets">
+    <div id="screen">
+      <svg id="map" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="fx"></canvas><svg id="mapTop" viewBox="0 0 800 600"></svg>
+      <div id="menuHost"></div>
+    </div>
+  </div>
+  <!-- BOTTOM -->
+  <div id="bottomPanel" class="metal rivets">
+    <div id="msgBox" class="recess"></div>
+    <div class="tubel" style="left:14px">FIRST ACTION</div><div class="tubel" style="left:262px">SECOND ACTION</div>
+    <div class="tube" id="tube0" style="left:14px">—</div>
+    <div class="tube" id="tube1" style="left:262px">—</div>
+    <div id="confirm" class="off"><span>CONFIRM</span></div>
+  </div>
+  <!-- RIGHT -->
+  <div id="rightPanel" class="metal rivets">
+    <div class="lbl" style="top:5px">COMMAND</div>
+    <div class="rbtns"><button class="mbtn grey" id="bHelp">HELP</button><button class="mbtn grey" id="bNew">NEW GAME</button></div>
+    <div class="lbl" style="top:52px">WEAPON STOCK</div>
+    <div id="stock" class="recess"></div>
+    <div class="tabs" id="tabs"><button class="tab on" data-t="intel">INTELLIGENCE</button><button class="tab" data-t="log">BATTLE REPORT</button></div>
+    <div id="intel" class="recess"></div>
+    <div id="log" class="recess" style="display:none"></div>
+    <div class="toggles"><button class="mbtn grey" id="bSound">SOUND: ON</button><button class="mbtn grey" id="bSpeed">SPEED: 1x</button></div>
+  </div>
+  <div id="overlayHost"></div>
+</div>
+
+<script>
+"use strict";
+/*ASSETS*/
+/* ================== DATA (rules modelled on World Domination II) ================== */
+const DV={stockCap:4,enemyMoney:[50,65,60],playerMoney:[80,65,55],spyAlert:[180,150,100],enemyRel:[30,40,60],playerRel:[80,65,55],
+ spyMax:[90,120,150],startRegard:[80,65,50],playerPop:[500,450,400],enemyPop:[450,450,450],playerDiv:[9,11,13],enemyDiv:[9,10,12],
+ enemyRelAdd:[45,35,25],playerRelAdd:[30,30,25],atkBase:[80,86,90]};
+const SPY={1:{w:5,m:20},2:{w:7,m:40},3:{w:9,m:60},4:{w:12,m:80}};
+const DIPLO=[['offer',3,10],['offer',6,50],['offer',10,90],['demand',3,10],['demand',6,50],['demand',10,90]];
+const BIO_DEACT=[0,6,10,17,30];
+const BIO_ACTIONS=['resources','production','research','media','propaganda','diplomacy'];
+// id,type,cat,level,cost,counteredBy,maxKills,group,tech,name
+const WPN_RAW=[
+['roc1','rocket','carrier',1,5,'antiRocket',0,1,'rocket1','ROCKET (10 MEG)'],['roc2','rocket','carrier',2,10,'antiRocket',0,1,'rocket2','ROCKET (25 MEG)'],
+['roc3','rocket','carrier',3,15,'antiRocket',0,1,'rocket3','ROCKET (50 MEG)'],['roc4','rocket','carrier',4,20,'antiRocket',0,1,'rocket4','ROCKET (95 MEG)'],
+['war1','warhead','payload',1,5,null,15,2,'warhead1','WARHEAD (10 MEG)'],['war2','warhead','payload',2,10,null,40,2,'warhead2','WARHEAD (25 MEG)'],
+['war3','warhead','payload',3,15,null,90,2,'warhead3','WARHEAD (50 MEG)'],['war4','warhead','payload',4,20,null,150,2,'warhead4','WARHEAD (95 MEG)'],
+['bio1','bioload','payload',1,5,null,10,3,'bioload1','BIOLOAD (10 MEG)'],['bio2','bioload','payload',2,10,null,35,3,'bioload2','BIOLOAD (25 MEG)'],
+['bio3','bioload','payload',3,15,null,60,3,'bioload3','BIOLOAD (50 MEG)'],['bio4','bioload','payload',4,20,null,80,3,'bioload4','BIOLOAD (95 MEG)'],
+['sol1','soldier','conventional',1,5,null,4,4,'soldier1','SOLDIER'],['sol2','soldier','conventional',2,10,null,10,4,'soldier2','SEALS'],
+['sol3','soldier','conventional',3,15,null,21,4,'soldier3','TANK'],['sol4','soldier','conventional',4,20,null,35,4,'soldier4','SPECIAL UNIT'],
+['spy1','spy','conventional',1,5,null,0,5,'spy1','SPY (LEVEL 1)'],['spy2','spy','conventional',2,10,null,0,5,'spy2','SPY (LEVEL 2)'],
+['spy3','spy','conventional',3,15,null,0,5,'spy3','SPY (LEVEL 3)'],['spy4','spy','conventional',4,20,null,0,5,'spy4','SPY (LEVEL 4)'],
+['plane1','plane','carrier',2,5,'antiAir',0,6,'plane1','FIGHTER JET'],['plane2','plane','carrier',4,10,'antiAir',0,6,'plane2','BOMBER'],
+['sub','sub','carrier',3,50,null,0,7,'sub','SUBMARINE'],['ship','ship','carrier',3,65,'antiAir',0,7,'ship','AIRCRAFT CARRIER'],
+['space','space','carrier',3,70,null,0,7,'space','SPACE ROCKET'],['sat','satellite','payload',4,80,null,99999,7,'specialLoad','SATELLITE'],
+['antiAir','anti','anti',1,15,null,0,8,'antiAir','ANTI AIR'],['antiRocket','anti','anti',1,15,null,0,8,'antiRocket','ANTI ROCKET']];
+const WPN=WPN_RAW.map(a=>({id:a[0],type:a[1],cat:a[2],lvl:a[3],cost:a[4],ctr:a[5],kills:a[6],grp:a[7],tech:a[8],name:a[9]}));
+const W={};WPN.forEach(w=>W[w.id]=w);
+// id,cost,req,group,level,name,startInvented
+const TECH_RAW=[
+['rocket1',5,null,1,1,'ROCKET 10 MEG'],['rocket2',10,'rocket1',1,2,'ROCKET 25 MEG'],['rocket3',15,'rocket2',1,3,'ROCKET 50 MEG'],['rocket4',20,'rocket3',1,4,'ROCKET 95 MEG'],
+['warhead1',5,null,2,1,'WARHEAD 10 MEG'],['warhead2',10,'warhead1',2,2,'WARHEAD 25 MEG'],['warhead3',15,'warhead2',2,3,'WARHEAD 50 MEG'],['warhead4',20,'warhead3',2,4,'WARHEAD 95 MEG'],
+['bioload1',5,null,3,1,'BIOLOAD 10 MEG'],['bioload2',10,'bioload1',3,2,'BIOLOAD 25 MEG'],['bioload3',15,'bioload2',3,3,'BIOLOAD 50 MEG'],['bioload4',20,'bioload3',3,4,'BIOLOAD 95 MEG'],
+['soldier1',5,null,4,1,'SOLDIER'],['soldier2',10,'soldier1',4,2,'SEALS'],['soldier3',15,'soldier2',4,3,'TANK'],['soldier4',20,'soldier3',4,4,'SPECIAL UNIT'],
+['spy1',5,null,5,1,'SPY LEVEL 1'],['spy2',10,'spy1',5,2,'SPY LEVEL 2'],['spy3',15,'spy2',5,3,'SPY LEVEL 3'],['spy4',20,'spy3',5,4,'SPY LEVEL 4'],
+['plane1',5,null,6,1,'FIGHTER'],['plane2',10,'plane1',6,2,'BOMBER'],
+['sub',20,null,7,1,'SUBMARINE'],['ship',40,'sub',7,2,'AIRCRAFT CARRIER'],['space',50,'ship',7,3,'SPACE ROCKET'],['specialLoad',50,'space',7,4,'SATELLITE'],
+['antiAir',20,null,8,1,'ANTI AIR',1],['antiRocket',20,null,8,1,'ANTI ROCKET',1]];
+const TECH=TECH_RAW.map(a=>({id:a[0],cost:a[1],req:a[2],grp:a[3],lvl:a[4],name:a[5],start:!!a[6]}));
+const T={};TECH.forEach(t=>T[t.id]=t);
+const GROUPS=['','ROCKETS','WARHEADS','BIOLOAD','INFANTRY','SPIES','AIRCRAFT','SPECIAL','DEFENSE'];
+const ACTIONS=[['resources','RESOURCES'],['production','PRODUCTION'],['research','TECHNOLOGY'],['media','MASS MEDIA'],['direct','DIRECT ATTACK'],
+ ['prepared','PREPARED ATTACK'],['defense','DEFENSE'],['propaganda','PROPAGANDA'],['diplomacy','DIPLOMACY']];
+const ANAME={};ACTIONS.forEach(a=>ANAME[a[0]]=a[1]);ANAME.skip='SKIP';
+const COLORS=[['RED','#d6392b'],['BLUE','#2f6fd6'],['GREEN','#3c9e47'],['YELLOW','#e0b51e'],['PURPLE','#8f4bbd']];
+const NATION_NAMES={RED:'Red Federation',BLUE:'Blue Commonwealth',GREEN:'Green Union',YELLOW:'Golden Republic',PURPLE:'Violet Empire'};
+const LEADERS=['Gen. Krovak','Pres. Halvorsen','Chairwoman Lin','Cmdr. Okonjo','Premier Vasquez','Marshal Dragan','PM Ashworth','Adm. Tamura','Dr. Petrova','Col. Mbeki'];
+const CITY_NAMES=[['Capitol','Ironport','Redwater','Sunvale','Fort Ash'],['Nordhavn','Kessel','Frostmark','Lindgrad','Talmo'],['Azura','Port Mira','Kaito','Seren','Vashti'],
+ ['Duneholm','Caldera','Ostrava','Marrow','Pellin'],['Coralis','Tessaly','Brightwater','Ombra','Saltreach']];
+// map layout (800x600). slot 0 = you (centre)
+const CITY_POS=[[[377,242],[308,307],[418,425],[478,251],[546,322]],[[36,96],[229,58],[126,220],[28,234],[191,151]],
+ [[546,80],[703,200],[620,151],[764,95],[770,251]],[[26,426],[136,438],[41,572],[308,583],[237,478]],[[758,571],[642,496],[697,417],[532,560],[764,412]]];
+const SITE=[[430,335],[105,150],[685,115],[125,515],[722,505]];
+const SEA=[[450,165],[300,195],[640,290],[230,392],[578,440]];
+const LANDS=[
+ [[300,215],[380,192],[470,203],[560,258],[592,330],[545,382],[472,442],[400,474],[328,432],[278,362],[262,292]],
+ [[-20,-20],[285,-20],[278,62],[245,122],[236,182],[176,232],[150,268],[80,280],[-20,285]],
+ [[495,-20],[820,-20],[820,300],[722,284],[652,234],[582,192],[512,124],[492,50]],
+ [[-20,378],[92,383],[182,418],[282,438],[342,518],[362,620],[-20,620]],
+ [[820,366],[720,372],[640,428],[560,498],[488,558],[466,620],[820,620]]];
+
+/* ================== helpers ================== */
+const $=id=>document.getElementById(id);
+const R=(a,b)=>{a=Math.round(a);b=Math.round(b);if(b<a)[a,b]=[b,a];return Math.floor(Math.random()*(b-a+1))+a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const money=v=>Math.round(v)?'$ '+Math.round(v)+'.000.000':'$ 0';
+const popTxt=v=>Math.max(0,Math.round(v))+'.000.000';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function h(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild;}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);
+ r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+
+/* ================== GAME STATE ================== */
+let G=null;
+const UI={menu:null,draft:null,targeting:null,sound:true,speed:1,busy:false,headless:false};
+
+function newGame(opts){
+  const diff=opts.diff, nOpp=opts.opponents, myColor=opts.color;
+  const colors=COLORS.filter(c=>c[0]!==myColor[0]);
+  const leaders=LEADERS.slice().sort(()=>Math.random()-.5);
+  G={turn:1,diff,players:[],over:false,log:[],pendingForHuman:[],lastMsgs:[],score:0};
+  for(let i=0;i<=nOpp;i++){
+    const human=i===0, col=human?myColor:colors[i-1];
+    const p={num:i,human,alive:true,color:col[1],cname:col[0],nation:human?(opts.nation||NATION_NAMES[col[0]]):NATION_NAMES[col[0]],
+      leader:human?'You':leaders[i],face:human?0:Math.max(0,LEADERS.indexOf(leaders[i])),money:human?DV.playerMoney[diff]:DV.enemyMoney[diff],
+      religion:human?DV.playerRel[diff]:DV.enemyRel[diff],regard:[0,0,0,0,0],cease:[0,0,0,0,0],offered:[0,0,0,0,0],
+      cities:[],stock:{},tech:new Set(),pre:{status:'inactive'},bio:{actions:[],weapons:[]},actions:[],def:null,
+      spyReady:25,score:0,kills:0,desire:{}};
+    for(let j=0;j<5;j++)p.regard[j]=DV.startRegard[diff];
+    WPN.forEach(w=>p.stock[w.id]=0);
+    TECH.forEach(t=>{if(t.start)p.tech.add(t.id);});
+    // population split across 5 cities (original algorithm)
+    const tot=human?DV.playerPop[diff]:DV.enemyPop[diff];let left=tot;
+    for(let c=0;c<5;c++){let v;if(c<4){v=R(Math.min(40,left),Math.min(tot/4,left));left-=v;}else v=left;
+      p.cities.push({id:i*5+c,owner:i,idx:c,pop:v,name:CITY_NAMES[i][c],x:CITY_POS[i][c][0],y:CITY_POS[i][c][1]});}
+    G.players.push(p);
+  }
+  // AI personality (specialization -> desires)
+  G.players.forEach(p=>{if(p.human)return;
+    const carrier=R(1,2)===1?'rocket':'plane', pay=R(1,2)===1?'warhead':'bioload', spec=pick(['sub','ship','space']);
+    const d=p.desire; WPN.forEach(w=>d[w.id]=0);
+    if(carrier==='rocket'){d.roc1=2;d.roc2=2;d.roc3=2;d.roc4=5;}else{d.plane1=2;d.plane2=5;d.roc1=1;}
+    if(pay==='warhead'){d.war1=2;d.war2=2;d.war3=2;d.war4=5;d.bio1=1;}else{d.bio1=2;d.bio2=2;d.bio3=2;d.bio4=5;d.war1=1;}
+    if(R(1,2)===1){d.sol1=1;d.sol2=1;d.sol3=1;d.sol4=5;}else{d.sol1=1;}
+    d.spy1=1;d.spy2=1;d.spy3=1;d.spy4=5;
+    if(spec==='sub')d.sub=5;else if(spec==='ship'){d.sub=1;d.ship=5;}else{d.sub=1;d.ship=1;d.space=5;d.sat=5;}
+    d.antiAir=1;d.antiRocket=1;
+    p.spec=carrier+'/'+pay+'/'+spec;
+    const others=G.players.filter(q=>q!==p).map(q=>q.num);
+    p.primary=pick(others);p.secondary=pick(others.filter(x=>x!==p.primary).concat(others.length===1?others:[]));
+    p.regard[p.primary]=45;p.regard[p.secondary]=Math.min(p.regard[p.secondary],50);
+  });
+  const inventBelow=(p,l)=>TECH.forEach(t=>{if(t.lvl<=l&&t.grp!==7)p.tech.add(t.id);if(t.grp===7&&t.lvl<=l-1)p.tech.add(t.id);});
+  const stockLevel=(p,l,n)=>WPN.forEach(w=>{if(w.lvl===l&&(w.cat!=='carrier'||w.type==='rocket')&&w.type!=='satellite')p.stock[w.id]=n;});
+  G.players.forEach(p=>{
+    if(diff===2){ if(p.human){inventBelow(p,1);} else {inventBelow(p,2);stockLevel(p,1,2);stockLevel(p,2,1);p.primary=0;p.secondary=0;p.regard[0]=R(15,60);} }
+    else if(diff===1){inventBelow(p,1);stockLevel(p,1,1);}
+    else { if(p.human){inventBelow(p,2);stockLevel(p,1,1);} else inventBelow(p,1); }
+  });
+  G.log.push({t:1,ic:'flag',s:'War has begun. '+G.players.length+' nations compete for world domination.'});
+}
+const alive=()=>G.players.filter(p=>p.alive);
+const human=()=>G.players[0];
+const popOf=p=>p.cities.reduce((s,c)=>s+Math.max(0,c.pop),0);
+const worldPop=()=>alive().reduce((s,p)=>s+popOf(p),0);
+const techOK=(p,id)=>p.tech.has(W[id].tech);
+const usable=(p,id)=>p.stock[id]>0&&techOK(p,id)&&!p.bio.weapons.includes(id);
+const incomeOf=p=>Math.round(popOf(p)/(p.human?DV.playerDiv:DV.enemyDiv)[G.diff]);
+const relAdd=p=>(p.human?DV.playerRelAdd:DV.enemyRelAdd)[G.diff];
+const techCount=p=>p.tech.size;
+const stockStrength=p=>WPN.reduce((s,w)=>s+p.stock[w.id]*w.lvl,0);
+const strength=p=>techCount(p)+stockStrength(p)+p.money;
+function compat(cid,pid){const c=W[cid],pl=W[pid];if(!c||!pl||pl.cat!=='payload')return false;
+  if(c.type==='space')return pl.type==='satellite';if(pl.type==='satellite')return false;return pl.lvl<=c.lvl;}
+const payloadsFor=(p,cid)=>WPN.filter(w=>w.cat==='payload'&&compat(cid,w.id)&&usable(p,w.id));
+const carriersUsable=p=>WPN.filter(w=>w.cat==='carrier'&&usable(p,w.id));
+const ceased=(a,b)=>a.cease[b.num]>0;
+function moodOf(r){return r<20?['hates you','#e0281b']:r<40?['dislikes you','#ff7b2e']:r<60?['is neutral','#e7c11d']:r<80?['likes you','#8fd14f']:['loves you','#30c23b'];}
+function stockLevelPct(p){let inv=0,ok=0;WPN.forEach(w=>{if(techOK(p,w.id)){inv++;if(p.stock[w.id]>=(p.desire[w.id]||0))ok++;}});return inv?ok/inv*100:0;}
+function addScore(p,cat,v){const m={kills:3,spy:25,prod:4,research:12,resources:1,media:1,prop:4}[cat]||1;p.score+=Math.round(v*m);}
+
+/* ================== AI ================== */
+function aiTargetPlayer(p,excludeCease=true){let best=null,bs=-1e9;
+  for(const q of alive()){if(q===p)continue;if(excludeCease&&ceased(p,q))continue;
+    let s=100-p.regard[q.num];if(q.num===p.primary)s+=15;if(q.num===p.secondary)s+=8;s+=Math.random()*12;if(s>bs){bs=s;best=q;}}
+  return best;}
+function aiCity(q,K){const cs=q.cities.filter(c=>c.pop>0);if(!cs.length)return null;
+  const fit=cs.filter(c=>c.pop<=K);if(fit.length&&Math.random()<.7)return fit.sort((a,b)=>b.pop-a.pop)[0];
+  return Math.random()<.6?cs.sort((a,b)=>b.pop-a.pop)[0]:pick(cs);}
+function aiScores(p){
+  const D=DV, lowReg=Math.min(...alive().filter(q=>q!==p).map(q=>p.regard[q.num]));
+  let atk=Math.max(0,D.atkBase[G.diff]-lowReg/2), prod=0, res=0, research=0, pre=0;
+  if(p.pre.status==='ready')atk+=200;
+  const conv=WPN.filter(w=>w.cat==='conventional'&&usable(p,w.id)).length;
+  const car=carriersUsable(p).filter(c=>payloadsFor(p,c.id).length).length;
+  if(p.pre.status!=='ready'&&!conv&&!car){prod+=atk;atk=-999;}
+  else if(p.pre.status==='ready'&&!payloadsFor(p,p.pre.carrier).length){prod+=atk;atk=-999;}
+  // pre-counter: enemy preparations we can see
+  p.counterTarget=null;
+  for(const q of alive()){if(q===p||q.pre.status!=='ready'||ceased(p,q))continue;
+    const ctr=W[q.pre.carrier].ctr;if(!ctr||!usable(p,ctr))continue;
+    let v=86-p.regard[q.num]/2;if(popOf(p)<20)v+=10;if(q.num===p.primary)v+=20;if(v>pre){pre=v;p.counterTarget=ctr;}}
+  const maxPop=Math.max(...alive().map(popOf));
+  let media=40-p.religion+(Math.round(popOf(p)/maxPop*100)-p.religion-20);
+  let prop=42+(p.religion>90?20:p.religion>60?10:0);const tq=aiTargetPlayer(p);if(tq&&p.religion>tq.religion+15)prop+=25; if(p.religion<30)media+=42;
+  let dip=R(0,90);if(R(1,3)===2)dip=0;
+  const sl=stockLevelPct(p);
+  if(p.money<150){res=(50-Math.round(sl/4))+(25-p.money/100);}
+  prod+=55-Math.round(sl/2);alive().forEach(q=>{if(q!==p&&stockStrength(q)>stockStrength(p))prod+=15;});prod+=p.money/2;
+  if(p.money<=20){res+=prod;prod=0;}
+  research=Math.min(60,40)+(G.turn/Math.max(1,techCount(p)))*9+p.money/2;
+  if(p.money<=incomeOf(p)*2){res+=research/2;research=10;}
+  let arr=[{id:'attack',v:atk},{id:'defense',v:pre},{id:'propaganda',v:prop},{id:'diplomacy',v:dip},{id:'media',v:media},
+    {id:'resources',v:res},{id:'production',v:prod},{id:'research',v:research}];
+  arr=arr.filter(a=>!p.bio.actions.includes(a.id));
+  arr.forEach(a=>a.v+=Math.random()*8);
+  arr.sort((a,b)=>b.v-a.v);
+  return arr;
+}
+function aiRealize(p,id,used){
+  switch(id){
+  case 'resources':return {type:'resources'};
+  case 'media':return p.religion>=100?null:{type:'media'};
+  case 'defense':return p.counterTarget&&usable(p,p.counterTarget)?{type:'defense',wid:p.counterTarget}:null;
+  case 'propaganda':{const q=aiTargetPlayer(p);if(!q)return null;const c=aiCity(q,999);return c?{type:'propaganda',city:c.id}:null;}
+  case 'production':return aiProduction(p);
+  case 'research':return aiResearch(p);
+  case 'diplomacy':return aiDiplomacy(p);
+  case 'attack':{
+    if(p.pre.status==='ready'&&!used.has('prepared')){const pls=payloadsFor(p,p.pre.carrier);if(!pls.length)return null;
+      const q=aiTargetPlayer(p);if(!q)return null;
+      if(p.pre.carrier==='ship'){const strikes=[];const pool=[];pls.forEach(w=>{for(let k=0;k<p.stock[w.id];k++)pool.push(w.id);});
+        pool.sort((a,b)=>W[b].kills-W[a].kills);const cs=q.cities.filter(c=>c.pop>0).sort((a,b)=>b.pop-a.pop);
+        for(let k=0;k<3&&k<pool.length&&k<cs.length;k++)strikes.push({payload:pool[k],city:cs[k].id});
+        return strikes.length?{type:'prepared',mode:'launch',strikes}:null;}
+      const pl=pls.sort((a,b)=>b.kills-a.kills)[0];const c=aiCity(q,pl.kills);return c?{type:'prepared',mode:'launch',strikes:[{payload:pl.id,city:c.id}]}:null;}
+    const opts=[];
+    if(!used.has('prepared')&&p.pre.status!=='ready'){const cs=carriersUsable(p).filter(c=>payloadsFor(p,c.id).length);
+      if(cs.length){const pr=cs.sort((a,b)=>(b.grp*10+b.lvl)-(a.grp*10+a.lvl));opts.push({type:'prepared',mode:'prepare',carrier:(Math.random()<.7?pr[0]:pick(pr)).id});}}
+    if(!used.has('direct')){
+      const spies=WPN.filter(w=>w.type==='spy'&&usable(p,w.id));const hm=human();
+      if(spies.length&&hm.alive&&!ceased(p,hm)&&hm.money>R(DV.spyAlert[G.diff],240)){const c=aiCity(hm,999);if(c)opts.push({type:'direct',wid:spies.sort((a,b)=>b.lvl-a.lvl)[0].id,city:c.id});}
+      else{const sol=WPN.filter(w=>w.type==='soldier'&&usable(p,w.id)).sort((a,b)=>b.lvl-a.lvl);
+        const q=aiTargetPlayer(p);
+        if(q){if(sol.length){const wpn=Math.random()<.75?sol[0]:pick(sol);const c=aiCity(q,wpn.kills);if(c)opts.push({type:'direct',wid:wpn.id,city:c.id});}
+          else if(spies.length&&Math.random()<.5){const c=aiCity(q,999);if(c)opts.push({type:'direct',wid:spies[0].id,city:c.id});}}}}
+    if(!opts.length)return null;return pick(opts);}
+  }return null;
+}
+function aiProduction(p){
+  let budget=Math.round(p.money*(.5+Math.random()*.4));const orders={};let cost=0;
+  ['antiAir','antiRocket'].forEach(a=>{if(p.stock[a]<1&&techOK(p,a)&&budget-cost>=W[a].cost&&Math.random()<.7){orders[a]=1;cost+=W[a].cost;}});
+  for(let g=0;g<40;g++){
+    const c=WPN.filter(w=>w.cat!=='anti'&&(p.desire[w.id]||0)>0&&techOK(p,w.id)&&!p.bio.weapons.includes(w.id)
+      &&(p.stock[w.id]+(orders[w.id]||0))<Math.min(DV.stockCap,p.desire[w.id]+1)&&w.cost<=budget-cost);
+    if(!c.length)break;const w=pick(c);orders[w.id]=(orders[w.id]||0)+1;cost+=w.cost;}
+  if(!cost)return null;return {type:'production',orders,cost};
+}
+function aiResearch(p){
+  const c=TECH.filter(t=>!p.tech.has(t.id)&&(!t.req||p.tech.has(t.req))&&t.cost<=p.money*.8&&
+    WPN.some(w=>w.tech===t.id&&(p.desire[w.id]||0)>0));
+  if(!c.length)return null;c.sort((a,b)=>a.lvl-b.lvl||a.cost-b.cost);
+  const techs=[];let cost=0;for(const t of c){if(cost+t.cost<=p.money*.8&&techs.length<2){techs.push(t.id);cost+=t.cost;}}
+  return techs.length?{type:'research',techs,cost}:null;
+}
+function aiDiplomacy(p){
+  const hm=human();
+  const cands=alive().filter(q=>q!==p&&!ceased(p,q)&&!p.offered[q.num]);if(!cands.length)return null;
+  if(hm.alive&&cands.includes(hm)){
+    if(hm.money>50&&p.regard[0]<50&&Math.random()<.6){const opts=[3,4,5].filter(o=>DIPLO[o][2]<hm.money);if(opts.length)return {type:'diplomacy',leader:0,option:pick(opts)};}
+    if(p.money>50&&p.regard[0]>50&&Math.random()<.6){const opts=[0,1,2].filter(o=>DIPLO[o][2]<p.money);if(opts.length)return {type:'diplomacy',leader:0,option:pick(opts),cost:DIPLO[opts[opts.length-1]][2]};}
+  }
+  const big=cands.filter(q=>popOf(q)>popOf(p)).sort((a,b)=>popOf(b)-popOf(a))[0];
+  if(big){const opts=[0,1,2].filter(o=>DIPLO[o][2]<p.money*.5);if(opts.length){const o=pick(opts);return {type:'diplomacy',leader:big.num,option:o,cost:DIPLO[o][2]};}}
+  const weak=cands.filter(q=>strength(q)<strength(p)/1.5)[0];
+  if(weak){const opts=[3,4,5].filter(o=>DIPLO[o][2]<weak.money);if(opts.length)return {type:'diplomacy',leader:weak.num,option:pick(opts)};}
+  return null;
+}
+function aiConsider(plr,from,option){ // returns true if accepted (original logic)
+  const o=DIPLO[option];let yes=2,no=0;
+  if(o[0]==='offer'){if(plr.regard[from.num]>50)yes++;else no++;yes+=option*4;if(strength(plr)<strength(from))yes++;else no++;
+    if(popOf(from)>popOf(plr))yes++;if(plr.money<30)yes++;}
+  else{if(plr.regard[from.num]>50)yes++;else no++;no+=Math.round(option/2);if(strength(plr)<strength(from))yes++;else no++;
+    if(strength(plr)<strength(from)/2)yes+=2;else no++;if(popOf(from)>popOf(plr))yes++;else no++;}
+  if(yes>no){if(o[0]==='demand')return plr.money>=o[2];return true;}
+  return false;
+}
+function aiPlan(p){
+  const sc=aiScores(p);const acts=[];const used=new Set();
+  const two=sc[0].id==='attack'&&sc[0].v-50>sc[1].v;
+  const tryAdd=id=>{const a=aiRealize(p,id,used);if(a&&!used.has(a.type)){acts.push(a);used.add(a.type);return true;}return false;};
+  for(const s of sc){if(acts.length>=2)break;tryAdd(s.id);if(two&&s.id==='attack'&&acts.length<2)tryAdd('attack');}
+  if(acts.length<2&&!used.has('resources'))acts.push({type:'resources'});
+  while(acts.length<2)acts.push({type:'skip'});
+  p.actions=acts;
+}
+
+/* ================== TURN RESOLUTION ================== */
+function resolveTurn(){
+  const E=[],M={};G.players.forEach(p=>{M[p.num]=[];p.turnKills=0;p.turnLost=0;p.def=null;});
+  const say=(p,s,cls)=>M[p.num].push({s,cls});
+  const live=alive();
+  const before={};G.players.forEach(p=>p.cities.forEach(c=>before[c.id]=c.pop));
+  // ---- start-of-turn bookkeeping (original order)
+  for(const p of live){
+    p.spyReady=Math.min(100,Math.max(0,p.spyReady)+25);
+    for(let j=0;j<5;j++){if(j===p.num)continue;let r=p.regard[j];if(p.cease[j]>0)r+=2;
+      if(r<100){r+=1;if(G.diff===0)r+=2;if(G.diff===1)r+=1;}if(r<50){r+=1;if(G.diff===0)r+=1;}if(r<30)r+=1;
+      if(!p.human&&j>=1)r+=G.diff;p.regard[j]=Math.min(100,r);}
+    if(p.religion>11)p.religion-=R(5,10);
+    if(p.money<0)p.money=1;
+    if(p.pre.status==='ready'&&!p.actions.some(a=>a.type==='prepared')){say(p,'Your prepared '+W[p.pre.carrier].name+' was cancelled and lost.','m-bad');p.pre={status:'inactive'};}
+    p.bio={actions:[],weapons:[]};
+    for(let j=0;j<5;j++)if(p.offered[j]>0)p.offered[j]--;
+  }
+  const bioNext={};const cas={};const preNext={};
+  const A=type=>{const out=[];for(const p of live)for(const a of p.actions)if(a.type===type)out.push([p,a]);return out;};
+  // ---- resources
+  for(const[p]of A('resources')){const v=incomeOf(p);p.money+=v;addScore(p,'resources',v);say(p,'You GAINED '+money(v)+' from resources','m-good');E.push({k:'res',p,v});}
+  // ---- production
+  for(const[p,a]of A('production')){const bought=[];
+    for(const id in a.orders){let n=a.orders[id];while(n-->0){const w=W[id];if(p.money>=w.cost&&p.stock[id]<DV.stockCap&&techOK(p,id)){p.money-=w.cost;p.stock[id]++;bought.push(w.name);addScore(p,'prod',w.lvl);}}}
+    if(bought.length){const cnt={};bought.forEach(b=>cnt[b]=(cnt[b]||0)+1);say(p,'PRODUCED: '+Object.entries(cnt).map(([k,v])=>v+'x '+k).join(', '),'m-info');}
+    E.push({k:'factory',p});}
+  // ---- research
+  for(const[p,a]of A('research')){const got=[];
+    for(const id of a.techs){const t=T[id];if(!p.tech.has(id)&&(!t.req||p.tech.has(t.req))&&p.money>=t.cost){p.money-=t.cost;p.tech.add(id);got.push(t.name);addScore(p,'research',t.lvl);}}
+    if(got.length)say(p,'INVENTED: '+got.join(', '),'m-info');E.push({k:'lab',p});}
+  // ---- mass media
+  for(const[p]of A('media')){const v=relAdd(p);p.religion=Math.min(100,p.religion+v);addScore(p,'media',v);say(p,'Mass media raised your propaganda power to '+p.religion+'%','m-info');E.push({k:'media',p});}
+  // ---- defense
+  for(const[p,a]of A('defense')){if(usable(p,a.wid)){p.stock[a.wid]--;p.def=a.wid;E.push({k:'defense',p,wid:a.wid});say(p,W[a.wid].name+' defense is active this turn.','m-info');}}
+  const cityById=id=>G.players[Math.floor(id/5)].cities[id%5];
+  const hit=(a,city,c)=>{const room=city.pop-(cas[city.id]||0);c=Math.max(0,Math.min(c,room));cas[city.id]=(cas[city.id]||0)+c;
+    const b=G.players[city.owner];b.turnLost+=c;a.turnKills+=c;addScore(a,'kills',c);return c;};
+  const anger=(a,b,c)=>{c=Math.max(c,6);a.regard[b.num]-=c;b.regard[a.num]-=c;
+    for(const o of live){if(o===a||o===b)continue;if(o.cease[a.num]>0){if(o.regard[b.num]>o.regard[a.num])o.regard[a.num]-=c/20;else o.regard[a.num]+=c/20;}}};
+  const casFor=(a,b,k,pre)=>pre?(!a.human&&b.human?R(k,k*1.2):R(k/1.5,k)):R(k/2,k);
+  const applyBio=(b,pl)=>{const lvl=W[pl].lvl;const bn=bioNext[b.num]||(bioNext[b.num]={actions:[],weapons:[]});
+    for(let i=0;i<lvl;i++){const x=pick(BIO_ACTIONS);if(!bn.actions.includes(x))bn.actions.push(x);}
+    for(let i=0;i<BIO_DEACT[lvl];i++){const w=pick(WPN);if(techOK(b,w.id)&&!bn.weapons.includes(w.id))bn.weapons.push(w.id);}};
+  // ---- prepared attacks
+  for(const[p,a]of A('prepared')){
+    if(a.mode==='prepare'){if(p.pre.status!=='ready'&&usable(p,a.carrier)){p.stock[a.carrier]--;preNext[p.num]={status:'ready',carrier:a.carrier};
+        E.push({k:'prepare',p,carrier:a.carrier});say(p,W[a.carrier].name+' prepared. Launch it next turn with PREPARED ATTACK.','m-info');}continue;}
+    if(p.pre.status!=='ready')continue;const car=W[p.pre.carrier];p.pre={status:'inactive'};
+    const strikes=[];
+    for(const s of a.strikes){const city=cityById(s.city);const b=G.players[city.owner];if(!b.alive||b===p||!usable(p,s.payload)||!compat(car.id,s.payload))continue;
+      if(ceased(p,b)){say(p,'Ceasefire with '+b.nation+' prevented your strike.','m-bad');continue;}
+      p.stock[s.payload]--;const pl=W[s.payload];
+      let blocked=false;
+      if(car.ctr&&b.def===car.ctr){blocked=car.id==='ship'?R(1,3)===2:R(1,9)!==5;}
+      let c=0;if(!blocked){c=pl.type==='satellite'?city.pop:(car.id==='ship'?R(pl.kills/2,pl.kills):casFor(p,b,pl.kills,true));c=hit(p,city,c);
+        if(pl.type==='bioload')applyBio(b,pl.id);}
+      anger(p,b,c);strikes.push({city,b,payload:pl.id,cas:c,blocked});
+      if(blocked){say(p,'Your '+car.name+' was intercepted by '+b.nation+'!','m-bad');say(b,'Your '+W[b.def].name+' intercepted an attack from '+p.nation+'!','m-good');}
+      else{say(p,'Your '+car.name+' with '+pl.name+' hit '+city.name+': '+popTxt(c)+' killed','m-good');say(b,p.nation+' hit '+city.name+' with '+pl.name+': '+popTxt(c)+' killed','m-bad');
+        if(pl.type==='bioload')say(b,'BIOHAZARD! Some of your buildings and weapons are contaminated next turn.','m-bad');}
+    }
+    if(strikes.length)E.push({k:'strike',p,carrier:car.id,strikes});
+  }
+  for(const n in preNext)G.players[n].pre=preNext[n];
+  // ---- direct attacks
+  for(const[p,a]of A('direct')){const city=cityById(a.city);const b=G.players[city.owner];const w=W[a.wid];
+    if(!b.alive||b===p||!usable(p,a.wid))continue;if(ceased(p,b)){say(p,'Ceasefire with '+b.nation+' prevented your attack.','m-bad');continue;}
+    p.stock[a.wid]--;
+    if(w.type==='spy'){const st=SPY[w.lvl];let m=Math.round(b.money/100*R(w.lvl*10,st.m));m=Math.min(m,DV.spyMax[G.diff],b.money);
+      b.money-=m;p.money+=m;const stolen=[];let pool=WPN.filter(x=>x.lvl<=w.lvl&&b.stock[x.id]>0&&x.type!=='spy');let n=Math.min(R(1,st.w),pool.length);
+      while(n-->0){const i=R(0,pool.length-1);const x=pool.splice(i,1)[0];
+        if(techOK(p,x.id)){p.stock[x.id]++;b.stock[x.id]--;stolen.push('WEAPON: '+x.name);}else{p.tech.add(x.tech);stolen.push('TECHNOLOGY: '+x.name);}}
+      addScore(p,'spy',1+stolen.length);anger(p,b,8);
+      say(p,'YOUR SPY STOLE '+money(m)+(stolen.length?' + '+stolen.join(', '):''),'m-good');say(b,'AN ENEMY SPY STOLE '+money(m)+(stolen.length?' and '+stolen.length+' items':''),'m-bad');
+      E.push({k:'spy',p,city,b,m});p.spyReady=0;continue;}
+    const c=hit(p,city,casFor(p,b,w.kills,false));anger(p,b,c);
+    say(p,'Your '+w.name+' attacked '+city.name+': '+popTxt(c)+' killed','m-good');say(b,p.nation+' '+w.name+' attacked '+city.name+': '+popTxt(c)+' killed','m-bad');
+    E.push({k:'land',p,city,b,wid:a.wid,cas:c});}
+  // apply casualties
+  for(const id in cas){const c=cityById(+id);c.pop=Math.max(0,c.pop-cas[id]);}
+  for(const p of live){if(p.turnLost>0)say(p,'You LOST '+popTxt(p.turnLost)+' citizens in battle.','m-bad');if(p.turnKills>0)say(p,'You KILLED '+popTxt(p.turnKills)+' citizens in battle.','m-good');}
+  // ---- propaganda
+  for(const[p,a]of A('propaganda')){const city=cityById(a.city);const b=G.players[city.owner];if(!b.alive||b===p||city.pop<=0)continue;
+    if(ceased(p,b)){say(p,'Ceasefire with '+b.nation+' prevented propaganda.','m-bad');continue;}
+    const v=propagandaGain(p,b,city);city.pop-=v;const mine=p.cities.filter(c=>c.pop>=1);const each=mine.length?Math.round(v/mine.length):0;mine.forEach(c=>c.pop+=each);
+    const d=R(5,10);p.regard[b.num]-=d;b.regard[p.num]-=d;for(const o of live)if(o!==p&&o!==b)o.regard[p.num]+=(o.regard[p.num]>o.regard[b.num]?d/5:-d/5);
+    addScore(p,'prop',v);say(p,'You gained '+popTxt(v)+' citizens from propaganda','m-good');if(v)say(b,'You lost '+popTxt(v)+' citizens to '+p.nation+' propaganda','m-bad');
+    E.push({k:'prop',p,city,b,v});}
+  // ---- diplomacy
+  for(const[p,a]of A('diplomacy')){const q=G.players[a.leader];if(!q||!q.alive||q===p)continue;const o=DIPLO[a.option];
+    if(o[0]==='offer'){if(p.money<o[2])continue;p.money-=o[2];}
+    p.offered[q.num]=2;
+    if(a.option<3){q.regard[p.num]+=a.option*5;p.regard[q.num]+=a.option*5;}else{q.regard[p.num]-=a.option;p.regard[q.num]-=a.option;}
+    E.push({k:'dip',p,q});
+    if(q.human){G.pendingForHuman.push({from:p.num,option:a.option});say(p,'Diplomatic message sent to '+q.nation+'.','m-info');continue;}
+    const ok=aiConsider(q,p,a.option);settleDiplomacy(p,q,a.option,ok,say);}
+  // ---- end bookkeeping
+  for(const n in bioNext)G.players[n].bio=bioNext[n];
+  for(const p of G.players){for(let j=0;j<5;j++){p.regard[j]=Math.max(0,Math.min(100,p.regard[j]));}
+    p.cities.forEach(c=>{if(c.pop<0)c.pop=0;});p.religion=Math.min(100,Math.max(0,p.religion));if(p.money<0)p.money=0;}
+  for(const p of live){if(popOf(p)<=0){p.alive=false;p.pre={status:'inactive'};p.cities.forEach(c=>c.pop=0);
+    G.players.forEach(o=>say(o,p.nation+' has been ELIMINATED!','m-bad'));G.log.push({t:G.turn,ic:'skull',s:p.nation+' was eliminated.'});}}
+  for(const p of G.players)for(let j=0;j<5;j++)if(p.cease[j]>0)p.cease[j]--;
+  // remember last turn for report
+  G.lastMsgs=M[0];G.events=E;G.before=before;
+  E.forEach(e=>{const pn=e.p?e.p.nation:'';if(e.k==='strike')G.log.push({t:G.turn,ic:wIcon(e.carrier),s:pn+' launched '+W[e.carrier].name+' at '+e.strikes.map(s=>s.city.name+(s.blocked?' (intercepted)':' (-'+s.cas+'M)')).join(', ')});
+    if(e.k==='land')G.log.push({t:G.turn,ic:wIcon(e.wid),s:pn+' '+W[e.wid].name+' hit '+e.city.name+' (-'+e.cas+'M)'});
+    if(e.k==='spy')G.log.push({t:G.turn,ic:'spy',s:pn+' spy stole from '+e.b.nation});
+    if(e.k==='prop')G.log.push({t:G.turn,ic:'propaganda',s:pn+' propaganda in '+e.city.name+' (+'+e.v+'M)'});
+    if(e.k==='prepare')G.log.push({t:G.turn,ic:'warn',s:pn+' is preparing: '+W[e.carrier].name+'!'});});
+  if(G.log.length>200)G.log.splice(0,G.log.length-200);
+  G.players.forEach(p=>p.actions=[]);
+  G.score=human().score;
+  if(!human().alive)G.over='lose';else if(alive().length===1)G.over='win';
+  G.turn++;
+}
+function settleDiplomacy(p,q,option,ok,say){const o=DIPLO[option];
+  if(ok){q.regard[p.num]+=3;p.regard[q.num]+=3;
+    if(o[0]==='offer'){q.money+=o[2];}else{q.money-=o[2];p.money+=o[2];}
+    p.cease[q.num]=q.cease[p.num]=o[1];
+    say&&say(p,q.nation+' ACCEPTED: ceasefire for '+o[1]+' turns'+(o[0]==='demand'?', you received '+money(o[2]):''),'m-good');
+    say&&say(q,'You accepted a '+o[1]+'-turn ceasefire with '+p.nation,'m-info');
+    G.log.push({t:G.turn,ic:'diplomacy',s:p.nation+' and '+q.nation+' signed a '+o[1]+'-turn ceasefire'});}
+  else{q.regard[p.num]-=3;p.regard[q.num]-=3;if(o[0]==='offer')p.money+=o[2];say&&say(p,q.nation+' REJECTED your diplomacy.','m-bad');}
+}
+function propagandaGain(p,b,city){let diff=Math.max(0,p.religion-b.religion);let adj=0;const dp=popOf(p)-popOf(b);
+  if(dp>20)adj=-1;if(dp>40)adj=-2;if(dp>80)adj=-4;if(-dp>20)adj=1;if(-dp>40)adj=2;if(-dp>80)adj=4;
+  let v=p.religion>b.religion?Math.round(diff):0;v=Math.min(v,p.human?15:25);v=Math.max(0,v+adj);if(b.religion>=100)v=0;
+  let g=Math.min(Math.round(city.pop/100*(v+5)),40);g=Math.round(g/2);return Math.min(g,city.pop);}
+
+/* ================== ICON SET (illustrated SVG symbols) ================== */
+const ICON_GRAD=[['gm','#f4f6f8','#8a929a'],['gd','#6b737b','#24282d'],['go','#ffd78a','#e0740e'],['gr','#ff8a78','#ad1f17'],['gg','#c2f58a','#358a1a'],
+ ['gb','#a8d6ff','#2459b5'],['gy','#fff1a0','#d29a00'],['gs','#f5d0a8','#c08456'],['gn','#5a6b7c','#1a232c'],['gw','#ffffff','#c6d0d8'],['gmil','#8a9760','#3a4424'],['gp','#d9b2ff','#6a2fa8']];
+const FACE=(c,mouth,brow)=>`<circle cx="16" cy="16" r="13.5" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/><circle cx="12" cy="10" r="5" fill="#fff" opacity=".25"/>
+ <circle cx="11.5" cy="14" r="1.9" fill="#222"/><circle cx="20.5" cy="14" r="1.9" fill="#222"/>${brow||''}<path d="${mouth}" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const SPEAKER='<path d="M4 12h5l7-6v20l-7-6H4z" fill="url(#gm)" stroke="#2b3036" stroke-width="1" stroke-linejoin="round"/>';
+const BUST=(body)=>`<path d="M5 31c0-6.5 4.5-9.5 11-9.5S27 24.5 27 31z" fill="${body}"/>`;
+const ICONS={
+resources:`<rect x="5" y="9" width="16" height="20" rx="2.5" fill="url(#go)" stroke="#5a3000"/><ellipse cx="13" cy="9" rx="8" ry="2.3" fill="#ffe2a8" stroke="#5a3000"/>
+ <path d="M5 15h16M5 23h16" stroke="#8a4a00" stroke-width="1.5"/><path d="M8 11v16" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+ <path d="M25 3s4.5 5.4 4.5 8.4a4.5 4.5 0 0 1-9 0C20.5 8.4 25 3 25 3z" fill="#1b1b1b"/><path d="M23 11.5a2 2 0 0 0 2 2" stroke="#9aa" fill="none"/>`,
+production:`<path d="M2 29V15.5l7 4v-4l7 4v-4l7 4V5h6v24z" fill="url(#gm)" stroke="#2b3036" stroke-width="1.2" stroke-linejoin="round"/>
+ <rect x="5" y="22" width="3" height="3" fill="#ffc94a"/><rect x="12" y="22" width="3" height="3" fill="#ffc94a"/><rect x="19" y="22" width="3" height="3" fill="#ffc94a"/>
+ <circle cx="26" cy="2.6" r="2.4" fill="#c8cdd2" opacity=".85"/><circle cx="22" cy="1.6" r="1.6" fill="#c8cdd2" opacity=".6"/>`,
+research:`<path d="M13 3v9L5 26a2 2 0 0 0 1.8 3h18.4a2 2 0 0 0 1.8-3l-8-14V3" fill="url(#gw)" stroke="#2b3036" stroke-width="1.4" stroke-linejoin="round"/>
+ <path d="M11 3h10" stroke="#2b3036" stroke-width="2" stroke-linecap="round"/><path d="M9 19.5h14l3.4 6.6a1.3 1.3 0 0 1-1.2 1.9H6.8a1.3 1.3 0 0 1-1.2-1.9z" fill="url(#gg)"/>
+ <circle cx="13" cy="24" r="1.5" fill="#eaffd0"/><circle cx="18" cy="22" r="1" fill="#eaffd0"/><circle cx="20" cy="25.5" r="1.2" fill="#eaffd0"/>`,
+media:`<path d="M16 9L10 30M16 9l6 21M11.5 24h9M13 18h6" stroke="#c9ced3" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <circle cx="16" cy="8" r="2.8" fill="url(#gr)"/><path d="M10.5 3.5a8 8 0 0 0 0 9M21.5 3.5a8 8 0 0 1 0 9M6.5 1a12 12 0 0 0 0 14M25.5 1a12 12 0 0 1 0 14" stroke="#ffb347" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+direct:`<path d="M3.5 22a12.5 12.5 0 0 1 25 0z" fill="url(#gmil)" stroke="#1e2614" stroke-width="1.2"/><rect x="1.5" y="21.5" width="29" height="3.6" rx="1.5" fill="#2e3620"/>
+ <path d="M9 12.5q7-5 14 0" stroke="#c2cc90" stroke-width="1.2" fill="none" opacity=".7"/><path d="M16 13.5l1.2 2.6 2.8.3-2.1 1.8.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2.1-1.8 2.8-.3z" fill="#ffd25a"/>`,
+prepared:`<path d="M16 2c3 3 4 7 4 11v11h-8V13c0-4 1-8 4-11z" fill="url(#gw)" stroke="#2b3036"/><path d="M12 17l-4 6v2h4zM20 17l4 6v2h-4z" fill="url(#gr)"/>
+ <rect x="12" y="10" width="8" height="2" fill="#c0392b"/><rect x="4" y="27" width="24" height="3" rx="1" fill="url(#gd)"/><path d="M6 27V19M26 27V19" stroke="#8a929a" stroke-width="1.6"/>`,
+defense:`<path d="M16 2l11 4v8c0 8-5 13-11 16C10 27 5 22 5 14V6z" fill="url(#gb)" stroke="#123a6a" stroke-width="1.3"/>
+ <path d="M16 5l8 3v6c0 6-3.6 10-8 12.5z" fill="#fff" opacity=".2"/><path d="M11 15.5l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+propaganda:`<path d="M5 12.5h5L24 5v22l-14-7.5H5z" fill="url(#go)" stroke="#5a3000" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M10 19.5l2.2 8h4l-2.2-8" fill="url(#gd)"/><rect x="2.5" y="11.5" width="3.4" height="9" rx="1.2" fill="#5a3000"/>
+ <path d="M27 11.5q3 4.5 0 9" stroke="#ffd27a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+diplomacy:`<path d="M1 10h6v12H1zM25 10h6v12h-6z" fill="url(#gn)"/>
+ <path d="M7 11l5-2 4 1.5 4-1.5 5 2v10l-4 1-6 5.5c-1 1-2.6 1-3.6 0L7 21z" fill="url(#gs)" stroke="#7a4a2a" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M11.5 18.5l3 3M14 16.5l3.5 3.5M16.5 14.5l3 3M12 13.5l4.5-2" stroke="#7a4a2a" stroke-width="1.1" stroke-linecap="round" fill="none"/>`,
+rocket:`<g transform="rotate(-45 16 16)"><path d="M4 14h17l7 2-7 2H4z" fill="url(#gw)" stroke="#2b3036" stroke-width=".9"/><path d="M4 14l-2-4h4l3 4zM4 18l-2 4h4l3-4z" fill="url(#gr)"/>
+ <rect x="16" y="14" width="2" height="4" fill="#c0392b"/><path d="M3 16H-1" stroke="#ff9b2e" stroke-width="2.6" stroke-linecap="round"/></g>`,
+warhead:`<path d="M16 2c5 4 7 9 7 14v9H9v-9c0-5 2-10 7-14z" fill="url(#gy)" stroke="#5a4200"/><rect x="8" y="25" width="16" height="4.5" rx="1.2" fill="url(#gd)"/>
+ <circle cx="16" cy="17" r="5.2" fill="#222"/><g fill="#ffd25a"><path d="M16 17l-2.3-4.4a5 5 0 0 1 4.6 0z"/><path d="M16 17l-2.3-4.4a5 5 0 0 1 4.6 0z" transform="rotate(120 16 17)"/>
+ <path d="M16 17l-2.3-4.4a5 5 0 0 1 4.6 0z" transform="rotate(240 16 17)"/></g><circle cx="16" cy="17" r="1" fill="#222"/>`,
+bioload:`<rect x="8" y="4.5" width="16" height="25" rx="3" fill="url(#gg)" stroke="#1d4a10"/><rect x="11" y="2" width="10" height="3.5" rx="1" fill="url(#gd)"/>
+ <path d="M11 7v20" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><circle cx="16" cy="17.5" r="6.3" fill="#1a1a1a"/>
+ <g fill="none" stroke="#b6f27a" stroke-width="1.5"><circle cx="16" cy="15" r="2.4"/><circle cx="13.8" cy="19" r="2.4"/><circle cx="18.2" cy="19" r="2.4"/></g>`,
+soldier:`${BUST('url(#gmil)')}<circle cx="16" cy="15.5" r="6" fill="url(#gs)"/><path d="M8.5 14a7.5 7.5 0 0 1 15 0v1.5h-15z" fill="url(#gmil)" stroke="#1e2614" stroke-width=".8"/>
+ <path d="M7 15.5h18" stroke="#2e3620" stroke-width="1.8" stroke-linecap="round"/><circle cx="13.5" cy="18" r=".8" fill="#222"/><circle cx="18.5" cy="18" r=".8" fill="#222"/>`,
+seal:`${BUST('#1d2630')}<circle cx="16" cy="15" r="7.5" fill="#1d2630"/><rect x="9" y="11.5" width="14" height="6.4" rx="3.2" fill="url(#gb)" stroke="#0a0f14"/>
+ <path d="M11 13.3h4" stroke="#fff" stroke-opacity=".6" stroke-linecap="round"/><path d="M23 18q4.5 0 4.5 5.5" stroke="#ffd25a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+tank:`<rect x="2.5" y="20" width="27" height="7.5" rx="3.7" fill="#2b3024"/><g fill="#7d8270"><circle cx="7" cy="23.7" r="2"/><circle cx="12" cy="23.7" r="2"/><circle cx="17" cy="23.7" r="2"/><circle cx="22" cy="23.7" r="2"/><circle cx="26" cy="23.7" r="2"/></g>
+ <path d="M4.5 20l2-5h19l2 5z" fill="url(#gmil)" stroke="#1e2614" stroke-width=".8"/><path d="M10 15l2-4.5h8l2 4.5z" fill="url(#gmil)" stroke="#1e2614" stroke-width=".8"/><rect x="20" y="11.3" width="11" height="2.2" rx="1" fill="#3a4424"/>`,
+special:`${BUST('#22262b')}<circle cx="16" cy="16" r="6.2" fill="url(#gs)"/><rect x="9.6" y="13.4" width="12.8" height="3.6" rx="1.6" fill="#111"/>
+ <circle cx="13" cy="15.2" r="1.3" fill="#7dff4f"/><circle cx="19" cy="15.2" r="1.3" fill="#7dff4f"/><path d="M8.5 12.5q1.5-6.5 9-6.5t6.5 5.5l-3 .5z" fill="url(#gr)"/><circle cx="20.5" cy="9.5" r="1.1" fill="#ffd25a"/>`,
+spy:`<path d="M4.5 31c1-6.5 5-8.5 11.5-8.5S26.5 24.5 27.5 31z" fill="#3a3530"/><path d="M12 22.5l4 5 4-5" fill="#e8e8e8"/>
+ <circle cx="16" cy="15.5" r="5.7" fill="url(#gs)"/><rect x="10.8" y="13.8" width="4.6" height="2.7" rx="1.1" fill="#111"/><rect x="16.6" y="13.8" width="4.6" height="2.7" rx="1.1" fill="#111"/>
+ <path d="M3.5 12h25" stroke="#1d1a17" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 12q0-7.5 7.5-7.5t7.5 7.5z" fill="#2a2520"/><rect x="8.6" y="9.4" width="14.8" height="1.9" fill="#8a1a10"/>`,
+fighter:`<path d="M16 1.5l2 7.5 10 8v3l-10-3-1 7 4 3v2l-5-1-5 1v-2l4-3-1-7-10 3v-3l10-8z" fill="url(#gm)" stroke="#2b3036" stroke-width=".9" stroke-linejoin="round"/><path d="M15 5.5h2l.6 5.5h-3.2z" fill="#3a7bd5"/>`,
+bomber:`<path d="M16 2c1.6 0 2.1 3 2.1 6L31 15v3.5L18.1 16v8l4 3v2l-6.1-1-6.1 1v-2l4-3v-8L1 18.5V15l12.9-7c0-3 .5-6 2.1-6z" fill="url(#gd)" stroke="#111" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M14.8 4.5h2.4l.4 4h-3.2z" fill="#3a7bd5"/><path d="M5 16.3l3-1M24 15.3l3 1" stroke="#9aa2a9"/>`,
+sub:`<path d="M2.5 19.5c0-3 4-5 9-5h11c4.5 0 7.5 2 7.5 5s-3 5-7.5 5h-11c-5 0-9-2-9-5z" fill="url(#gn)" stroke="#0a0f14" stroke-width=".9"/>
+ <path d="M12.5 14.5v-5h6.5l1 5z" fill="#2a3540"/><path d="M16 9.5V5.5" stroke="#2a3540" stroke-width="1.4"/><circle cx="22" cy="19.5" r="1.1" fill="#9fd0ff"/><circle cx="25.5" cy="19.5" r="1.1" fill="#9fd0ff"/>
+ <path d="M1 27q4 2 7.5 0t7.5 0 7.5 0 7.5 0" stroke="#7fc8ff" stroke-width="1.3" fill="none"/>`,
+ship:`<path d="M1 18h30l-4 7.5H5.5z" fill="url(#gm)" stroke="#2b3036" stroke-width=".9"/><rect x="2" y="15" width="28" height="3.2" fill="#4a5058"/>
+ <rect x="20" y="8.5" width="5" height="6.5" fill="url(#gd)"/><path d="M22.5 8.5V5" stroke="#4a5058" stroke-width="1.2"/><path d="M4.5 16.6h13" stroke="#fff" stroke-width=".8" stroke-dasharray="1.5 1"/>
+ <path d="M1 28q4 2 7.5 0t7.5 0 7.5 0 7.5 0" stroke="#7fc8ff" stroke-width="1.3" fill="none"/>`,
+space:`<path d="M16 1c4 4 5 9 5 14v9h-10v-9c0-5 1-10 5-14z" fill="url(#gw)" stroke="#2b3036" stroke-width=".9"/><circle cx="16" cy="10" r="2.1" fill="url(#gb)" stroke="#2b3036" stroke-width=".6"/>
+ <path d="M11 16.5l-4 6.5v3.5l4-2zM21 16.5l4 6.5v3.5l-4-2z" fill="url(#gr)"/><path d="M12 24h8l-2 3.5h-4z" fill="#555"/><path d="M13 27.5q3 6 6 0z" fill="url(#go)"/>`,
+satellite:`<g transform="rotate(-35 16 16)"><rect x="0.5" y="13" width="10" height="6.5" fill="url(#gb)" stroke="#0f2a50" stroke-width=".7"/><rect x="21.5" y="13" width="10" height="6.5" fill="url(#gb)" stroke="#0f2a50" stroke-width=".7"/>
+ <path d="M3.8 13v6.5M7.1 13v6.5M24.8 13v6.5M28.1 13v6.5" stroke="#0f2a50" stroke-width=".5"/><path d="M10.5 16.2h11" stroke="#9aa2a9" stroke-width="1.2"/><rect x="12" y="11.5" width="8" height="9.5" rx="1.2" fill="url(#gy)" stroke="#5a4200" stroke-width=".8"/></g>
+ <path d="M21 23l5 6M18 25l3 5" stroke="#9be7ff" stroke-width="1.6" stroke-linecap="round"/>`,
+antiAir:`<path d="M4 29h24l-3-6.5H7z" fill="url(#gd)"/><circle cx="16" cy="21.5" r="4.8" fill="url(#gmil)" stroke="#1e2614" stroke-width=".8"/>
+ <path d="M16 21L25.5 4.5M18.2 22L28 6" stroke="#3a4424" stroke-width="2.4" stroke-linecap="round"/><path d="M26 2l1.6 1.4M29.5 4.5l1.6 1" stroke="#ffb347" stroke-width="1.6" stroke-linecap="round"/>`,
+antiRocket:`<rect x="3" y="27.5" width="26" height="2.8" rx="1" fill="url(#gd)"/><path d="M4.5 9.5a11 11 0 0 0 13 13z" fill="url(#gm)" stroke="#2b3036" stroke-width=".9"/>
+ <path d="M11 16l6.5-6.5" stroke="#2b3036" stroke-width="1.2"/><circle cx="18" cy="9.5" r="1.5" fill="url(#gr)"/><path d="M10.5 22.5v5M12.5 22.5l-2 5" stroke="#4a5058" stroke-width="1.5"/>
+ <path d="M23.5 27.5V12l2.5-4.5 2.5 4.5v15.5z" fill="url(#gw)" stroke="#2b3036" stroke-width=".7"/><path d="M23.5 15h5" stroke="#c0392b" stroke-width="1.4"/>`,
+money:`<ellipse cx="12" cy="25" rx="9" ry="3.6" fill="url(#gy)" stroke="#7a5a00" stroke-width=".9"/><ellipse cx="12" cy="21" rx="9" ry="3.6" fill="url(#gy)" stroke="#7a5a00" stroke-width=".9"/>
+ <ellipse cx="12" cy="17" rx="9" ry="3.6" fill="url(#gy)" stroke="#7a5a00" stroke-width=".9"/><circle cx="22" cy="11.5" r="8.3" fill="url(#gy)" stroke="#7a5a00"/>
+ <circle cx="22" cy="11.5" r="6" fill="none" stroke="#b88600" stroke-width=".8"/><text x="22" y="15.6" text-anchor="middle" font-size="11" font-weight="bold" fill="#7a5a00" font-family="Arial">$</text>`,
+pop:`<circle cx="21.5" cy="10.5" r="4" fill="url(#gm)"/><path d="M14 28c0-5.5 3.3-9 7.5-9s7.5 3.5 7.5 9z" fill="url(#gm)"/>
+ <circle cx="11" cy="9.5" r="4.6" fill="url(#gb)"/><path d="M2 29c0-6.6 4-10.5 9-10.5s9 3.9 9 10.5z" fill="url(#gb)"/>`,
+tech:`<g fill="none" stroke="#7fd3ff" stroke-width="1.7"><ellipse cx="16" cy="16" rx="13.5" ry="5.2"/><ellipse cx="16" cy="16" rx="13.5" ry="5.2" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13.5" ry="5.2" transform="rotate(-60 16 16)"/></g><circle cx="16" cy="16" r="3.2" fill="url(#go)"/>`,
+eye:`<path d="M1.5 16q14.5-14 29 0-14.5 14-29 0z" fill="url(#gw)" stroke="#2b3036"/><circle cx="16" cy="16" r="5.6" fill="url(#gb)"/><circle cx="16" cy="16" r="2.5" fill="#111"/><circle cx="14.4" cy="14.4" r="1.1" fill="#fff"/>`,
+trophy:`<path d="M9 3.5h14v8a7 7 0 0 1-14 0z" fill="url(#gy)" stroke="#7a5a00"/><path d="M9 6.5H5a4 4 0 0 0 4.3 6.5M23 6.5h4a4 4 0 0 1-4.3 6.5" stroke="#d29a00" stroke-width="2" fill="none"/>
+ <path d="M14 18.5h4v5h-4z" fill="#d29a00"/><rect x="9" y="23.5" width="14" height="5.5" rx="1" fill="url(#gd)"/><path d="M12 6v6" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`,
+turn:`<path d="M8 3h16M8 29h16" stroke="#c9a227" stroke-width="2.6" stroke-linecap="round"/><path d="M10 4q0 8 6 12-6 4-6 12h12q0-8-6-12 6-4 6-12z" fill="url(#gw)" stroke="#2b3036"/>
+ <path d="M12 26.5q0-4.5 4-6.5 4 2 4 6.5z" fill="url(#go)"/><path d="M13 8h6q-1 3-3 4-2-1-3-4z" fill="url(#go)"/>`,
+sound:`${SPEAKER}<path d="M20 11q3 5 0 10M23.5 7.5q5.5 8.5 0 17" stroke="#9be04f" stroke-width="2.1" fill="none" stroke-linecap="round"/>`,
+mute:`${SPEAKER}<path d="M20 12l8 8M28 12l-8 8" stroke="#ff5a3a" stroke-width="2.6" stroke-linecap="round"/>`,
+speed:`<path d="M3 7l12 9-12 9zM16 7l12 9-12 9z" fill="url(#go)" stroke="#5a3000" stroke-linejoin="round"/>`,
+help:`<circle cx="16" cy="16" r="13.5" fill="url(#gb)" stroke="#123a6a" stroke-width="1.2"/><text x="16" y="22.5" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" font-family="Arial">?</text>`,
+flag:`<path d="M7 3v27" stroke="#c9ced3" stroke-width="2.4" stroke-linecap="round"/><path d="M8 5q5-3 10 0t10 0v11q-5 3-10 0t-10 0z" fill="url(#gr)" stroke="#6a1010" stroke-width=".9"/>
+ <path d="M16 7.5l1.1 2.3h2.4l-1.9 1.5.7 2.4-2.3-1.4-2.3 1.4.7-2.4-1.9-1.5h2.4z" fill="#ffd25a"/>`,
+whiteflag:`<path d="M7 3v27" stroke="#c9ced3" stroke-width="2.4" stroke-linecap="round"/><path d="M8 5q5-3 10 0t10 0v11q-5 3-10 0t-10 0z" fill="url(#gw)" stroke="#7a828a" stroke-width=".9"/>`,
+warn:`<path d="M16 3L30.5 28.5h-29z" fill="url(#gy)" stroke="#5a4200" stroke-width="1.4" stroke-linejoin="round"/><rect x="14.5" y="11" width="3" height="9.5" rx="1.3" fill="#222"/><circle cx="16" cy="24.2" r="1.8" fill="#222"/>`,
+bio:`<circle cx="16" cy="16" r="14" fill="#161a14" stroke="#7dff4f" stroke-width="1.2"/><g fill="none" stroke="#7dff4f" stroke-width="2.2"><circle cx="16" cy="11.5" r="4.3"/><circle cx="12.1" cy="18.4" r="4.3"/><circle cx="19.9" cy="18.4" r="4.3"/></g><circle cx="16" cy="16" r="2" fill="#7dff4f"/>`,
+check:`<circle cx="16" cy="16" r="13.5" fill="url(#gg)" stroke="#1d4a10"/><path d="M9 16.5l4.6 4.6L23 11.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+cross:`<circle cx="16" cy="16" r="13.5" fill="url(#gr)" stroke="#5a0d08"/><path d="M11 11l10 10M21 11L11 21" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+lock:`<rect x="7" y="14" width="18" height="15" rx="2.5" fill="url(#gd)" stroke="#111"/><path d="M11 14v-4a5 5 0 0 1 10 0v4" stroke="#8a929a" stroke-width="2.6" fill="none"/><circle cx="16" cy="21" r="2" fill="#ffc94a"/>`,
+skull:`<path d="M16 3c-7 0-11 5-11 10.5 0 4 2 6 4 7V25h14v-4.5c2-1 4-3 4-7C27 8 23 3 16 3z" fill="url(#gw)" stroke="#2b3036"/>
+ <circle cx="11.5" cy="14" r="3.1" fill="#222"/><circle cx="20.5" cy="14" r="3.1" fill="#222"/><path d="M16 17.5l-1.7 3h3.4z" fill="#222"/><path d="M12.5 25v3.5M16 25v3.5M19.5 25v3.5M9 28.5h14" stroke="#2b3036" stroke-width="1.3"/>`,
+boom:`<path d="M16 1l3 8 8-5-4 8 8 3-8 3 5 8-8-4-3 9-3-9-8 4 5-8-8-3 8-3-4-8 8 5z" fill="url(#go)" stroke="#8a2a00" stroke-linejoin="round"/><path d="M16 9l2 5 5-1-3 4 3 4-5-1-2 5-2-5-5 1 3-4-3-4 5 1z" fill="#fff3a0"/>`,
+target:`<circle cx="16" cy="16" r="10.5" fill="none" stroke="#ff4d2e" stroke-width="2.3"/><circle cx="16" cy="16" r="3.5" fill="#ff4d2e"/><path d="M16 1v8M16 23v8M1 16h8M23 16h8" stroke="#ff4d2e" stroke-width="2.3" stroke-linecap="round"/>`,
+star:`<path d="M16 2l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.4L16 23.6l-8.4 4.5 1.6-9.4-6.9-6.7 9.5-1.4z" fill="url(#gy)" stroke="#7a5a00" stroke-linejoin="round"/>`,
+leader:`<circle cx="16" cy="11" r="6.2" fill="url(#gm)"/><path d="M4 30c0-8 5-12.5 12-12.5S28 22 28 30z" fill="url(#gm)"/><path d="M14 18l2 6 2-6" fill="#c0392b"/>`,
+demand:`<circle cx="16" cy="16" r="13.5" fill="url(#gr)" stroke="#5a0d08"/><text x="16" y="21.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff" font-family="Arial">$</text><path d="M23 5l5-3M26 8l4 0" stroke="#ffd25a" stroke-width="1.6" stroke-linecap="round"/>`,
+mood0:FACE('url(#gr)','M10.5 23q5.5-5 11 0','<path d="M8.5 10.5l5.5 2M23.5 10.5l-5.5 2" stroke="#222" stroke-width="2" stroke-linecap="round"/>'),
+mood1:FACE('url(#go)','M11 22.5q5-3 10 0'),
+mood2:FACE('url(#gy)','M11 21.5h10'),
+mood3:FACE('url(#gg)','M10.5 19.5q5.5 4.5 11 0'),
+mood4:FACE('url(#gg)','M9.5 18.5q6.5 7.5 13 0z'),
+};
+function iconSprite(){const g=ICON_GRAD.map(([id,a,b])=>`<linearGradient id="${id}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
+  const sy=Object.entries(ICONS).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 32 32" overflow="visible">${v}</symbol>`).join('');
+  const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  const por=[...Array(10)].map((_,i)=>ASSETS['por'+i]?`<image id="por${i}" href="${ASSETS['por'+i]}" width="128" height="141"/>`:'').join('');
+  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>${g}${por}<image id="grainimg" href="${ASSETS.grain}" width="62" height="68" preserveAspectRatio="none"/></defs>${sy}</svg>`;document.body.prepend(d);}
+const ico=(n,cls)=>`<svg class="ic ${cls||''}" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const ACT_ICON={resources:'resources',production:'production',research:'research',media:'media',direct:'direct',prepared:'prepared',defense:'defense',propaganda:'propaganda',diplomacy:'diplomacy',skip:'cross'};
+function wIcon(w){if(typeof w==='string')w=W[w];if(!w)return 'rocket';
+  if(w.type==='soldier')return ['soldier','seal','tank','special'][w.lvl-1];if(w.type==='plane')return w.lvl>=4?'bomber':'fighter';
+  if(w.type==='anti')return w.id;return {rocket:'rocket',warhead:'warhead',bioload:'bioload',spy:'spy',sub:'sub',ship:'ship',space:'space',satellite:'satellite'}[w.type]||'rocket';}
+function tIcon(t){const w=WPN.find(x=>x.tech===t.id);return w?wIcon(w):'tech';}
+const moodIcon=r=>'mood'+(r<20?0:r<40?1:r<60?2:r<80?3:4);
+const pips=(lvl,max)=>{let s='<span class="pips">';for(let i=1;i<=max;i++)s+=`<i class="${i<=lvl?'on':''}"></i>`;return s+'</span>';};
+const lvlMax=w=>['rocket','warhead','bioload','soldier','spy'].includes(w.type)?4:0;
+function msgIcon(s){const t=s.toLowerCase();
+  if(/biohazard|contaminat/.test(t))return 'bio';if(/eliminated/.test(t))return 'skull';if(/gained \$|resources/.test(t))return 'money';
+  if(/produced/.test(t))return 'production';if(/invented/.test(t))return 'research';if(/spy/.test(t))return 'spy';
+  if(/intercept|defense is active/.test(t))return 'defense';if(/propaganda power|mass media/.test(t))return 'media';if(/propaganda|citizens from|defect/.test(t))return 'propaganda';
+  if(/killed .*citizens|you killed/.test(t))return 'skull';if(/lost .*citizens|you lost/.test(t))return 'boom';
+  if(/ceasefire|diplomac|accepted|rejected/.test(t))return 'diplomacy';if(/prepared|ready|cancelled/.test(t))return 'prepared';
+  if(/hit |attacked|killed/.test(t))return 'boom';if(/welcome/.test(t))return 'flag';if(/tip/.test(t))return 'help';return 'eye';}
+
+/* ================== UI: build ================== */
+function buildButtons(){const host=$('actionBtns');host.innerHTML='';
+  ACTIONS.forEach(([id,name],i)=>{const b=h(`<div class="abtn" data-a="${id}" style="top:${22+i*41}px"><span class="aic">${ico(ACT_ICON[id])}</span><span class="al">${name}</span><span class="bio"></span><div class="knob"></div></div>`);
+    b.onclick=()=>openAction(id);host.appendChild(b);});}
+let _pid=0;
+function portraitSVG(p,size){const id='pp'+(_pid++);const c=p.color;const k=ASSETS['por'+p.face]?p.face:0;
+  return `<svg viewBox="0 0 62 68" width="${size||62}" height="${size?size*68/62:68}"><defs>
+   <radialGradient id="${id}b" cx=".3" cy=".25" r="1"><stop offset="0" stop-color="${shade(c,.15)}"/><stop offset=".55" stop-color="${shade(c,-.5)}"/><stop offset="1" stop-color="${shade(c,-.82)}"/></radialGradient>
+   <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <radialGradient id="${id}v" cx=".5" cy=".42" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+  <rect width="62" height="68" fill="url(#${id}b)"/>
+  <g opacity=".5"><path d="M38 0h4l-4 68h-4zM46 0h3l-5 68h-3z" fill="url(#${id}f)"/><circle cx="12" cy="14" r="7" fill="${shade(c,.4)}" opacity=".25"/><circle cx="52" cy="20" r="5" fill="#fff" opacity=".08"/></g>
+  <use href="#por${k}" transform="scale(${62/128})"/>
+  <use href="#grainimg" opacity=".22" style="mix-blend-mode:overlay"/>
+  <rect width="62" height="68" fill="url(#${id}v)"/><rect x=".5" y=".5" width="61" height="67" fill="none" stroke="rgba(255,255,255,.12)"/></svg>`;}
+function renderLeaders(){const host=$('leaders');host.innerHTML='';const opp=G.players.filter(p=>!p.human);
+  for(let i=0;i<4;i++){const p=opp[i];const x=10+i*164;
+    if(!p){host.appendChild(h(`<div class="leader recess" style="left:${x}px"></div>`));continue;}
+    const mood=moodOf(p.regard[0]);
+    const d=h(`<div class="leader recess ${p.alive?'':'dead'}" style="left:${x}px" title="${p.leader} of ${p.nation} ${mood[0]}"><div class="portrait">${portraitSVG(p)}</div>
+      <div class="lname" style="color:${shade(p.color,.3)}">${p.nation.toUpperCase()}<br><span style="color:#cfd5da;font-weight:normal">${p.leader}</span></div>
+      <div class="lpop">${ico('pop')}${popOf(p)}M ${ico('money')}${Math.round(p.money)}M</div>${p.cease[0]>0?`<div class="cf" title="Ceasefire">${ico('whiteflag')}${p.cease[0]}</div>`:''}
+      <div class="lmood" title="${mood[0]}">${ico(moodIcon(p.regard[0]))}</div><div class="mood"><u style="left:${Math.max(0,Math.min(97,p.regard[0]))}%"></u></div></div>`);
+    d.onclick=()=>{if(p.alive&&!UI.busy)openAction('diplomacy',{leader:p.num});};host.appendChild(d);}}
+/* ---- map ---- */
+let L={};
+const SPR_DEF={b0:[28.8,43.2,13.5,38.7],b1:[28.8,43.2,13.5,38.7],b2:[28.8,43.2,13.5,38.7],b3:[28.8,43.2,13.5,38.7],b4:[28.8,43.2,13.5,38.7],b5:[28.8,43.2,13.5,38.7],
+ b6:[28.8,43.2,13.5,38.7],b7:[28.8,43.2,13.5,38.7],cap:[28.8,43.2,13.5,38.7],rubble:[36,22.5,18,14.4],s_rocket:[35,40,17.5,33],s_space:[35,40,17.5,33],
+ s_plane:[40,30,20,17],s_ship:[49.5,22,24.75,11],s_sub:[33,16.5,16.5,8.25]};
+const LABEL_POS=[[452,300],[130,36],[655,40],[215,548],[640,580]];
+function buildMap(){const svg=$('map');svg.innerHTML='';
+  const defs=el('defs',{},svg);
+  let d=`<mask id="lmask"><image href="${ASSETS.landmask}" width="800" height="600" preserveAspectRatio="none"/></mask>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  for(const k in ASSETS.cityDef){const v=ASSETS.cityDef[k];SPR_DEF[k]=[v[0]*1.12,v[1]*1.12,v[2]*1.12,v[3]*1.12];}
+  for(const k in SPR_DEF){const s=SPR_DEF[k];d+=`<image id="spr_${k}" href="${ASSETS[k]}" width="${s[0]}" height="${s[1]}"/>`;}
+  for(let i=0;i<5;i++){const pts=LANDS[i];const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    d+=`<clipPath id="clipL${i}"><path d="${smoothPath(pts.map(p=>[cx+(p[0]-cx)*1.12,cy+(p[1]-cy)*1.12]))}"/></clipPath>`;
+    const col=G.players[i]?G.players[i].color:'#888';
+    d+=`<radialGradient id="own${i}"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".6" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;}
+  defs.innerHTML=d;
+  el('image',{href:ASSETS.terrain,width:800,height:600,preserveAspectRatio:'none'},svg);
+  L.land=el('g',{},svg);
+  for(let i=0;i<5;i++){const g=el('g',{'clip-path':`url(#clipL${i})`},L.land);
+    g.tint=el('rect',{width:800,height:600,fill:'transparent',opacity:.2,mask:'url(#lmask)',style:'mix-blend-mode:color'},g);
+    g.tint2=el('rect',{width:800,height:600,fill:'transparent',opacity:.06,mask:'url(#lmask)'},g);
+    L['land'+i]=g;}
+  L.labels=el('g',{},svg);
+  L.sites=el('g',{},svg);L.cities=el('g',{},svg);
+  svg.addEventListener('click',e=>{const t=e.target.closest('.city');if(t)onCityClick(+t.dataset.id);});
+  const top=$('mapTop');top.innerHTML='';L.top=el('g',{},top);
+}
+function smoothPath(pts){let d='';const n=pts.length;for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+  if(i===0)d+=`M${p1[0]},${p1[1]}`;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+  d+=`C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;}return d+'Z';}
+const BLAY=[[0,2],[-11,6],[11,6],[-6,-3],[6,-3],[-18,11],[17,11],[0,12],[-1,-9]];
+function useSpr(k,x,y,parent,extra){const s=SPR_DEF[k];const u=el('use',Object.assign({href:'#spr_'+k,x:x-s[2],y:y-s[3]},extra||{}),parent);return u;}
+const cityTier=pop=>pop<35?0:pop<65?1:pop<100?2:3;
+function cityGraphic(g,pop,p,c){g.innerHTML='';
+  el('ellipse',{cx:0,cy:2,rx:30,ry:15,fill:`url(#own${p.num})`},g);
+  if(pop<=0){useSpr('r'+(1+c.idx%3),0,0,g);return;}
+  useSpr('c'+cityTier(pop)+'_'+(c.idx%3),0,0,g);
+  const fy=-6-cityTier(pop)*3;
+  el('line',{x1:-4,y1:fy+12,x2:-4,y2:fy-8,stroke:'#e8e8e8','stroke-width':.9},g);
+  el('path',{d:`M-4,${fy-8} q5,-2 10,0 v6.5 q-5,-2 -10,0z`,fill:p.color,stroke:'rgba(0,0,0,.6)','stroke-width':.5},g);
+  if(c.idx===0)el('use',{href:'#i-star',x:-1.4,y:fy-6.8,width:5,height:5},g);
+}
+function renderMap(disp){
+  G.players.forEach(p=>{const g=L['land'+p.num];g.tint.setAttribute('fill',p.alive?p.color:'#000');g.tint2.setAttribute('fill',p.alive?p.color:'#000');
+    g.tint.setAttribute('opacity',p.alive?.17:.4);});
+  for(let i=0;i<5;i++)if(!G.players[i]){const g=L['land'+i];g.tint.setAttribute('fill','#777');g.tint.setAttribute('opacity',.5);g.tint2.setAttribute('fill','transparent');}
+  L.labels.innerHTML='';
+  G.players.forEach(p=>{const [x,y]=LABEL_POS[p.num];const t=el('text',{x,y,'text-anchor':'middle',class:'atlas'},L.labels);t.textContent=p.nation.toUpperCase()+(p.alive?'':' (FALLEN)');});
+  L.cities.innerHTML='';L.sites.innerHTML='';
+  G.players.forEach(p=>{
+    if(p.pre.status==='ready'&&p.alive)siteGraphic(p,p.pre.carrier);
+    p.cities.forEach(c=>{const pop=disp?disp[c.id]:c.pop;const g=el('g',{class:'city',transform:`translate(${c.x},${c.y})`,'data-id':c.id},L.cities);
+      el('circle',{class:'hit',cx:0,cy:-2,r:32,fill:'transparent'},g);
+      el('circle',{class:'ring',cx:0,cy:-2,r:27},g);const gg=el('g',{},g);cityGraphic(gg,pop,p,c);
+      const up=c.y>548;
+      if(pop>0){const ly=up?-40:24;const txt=Math.round(pop)+'M';const w=txt.length*5.6+15;
+        el('rect',{x:-w/2,y:ly-8.5,width:w,height:11.5,rx:5.7,fill:'rgba(8,12,16,.72)',stroke:p.color,'stroke-width':.9},g);
+        el('use',{href:'#i-pop',x:-w/2+1.5,y:ly-8,width:10,height:10},g);const t=el('text',{class:'plab',x:6,y:ly,'text-anchor':'middle'},g);t.textContent=txt;}
+      const n=el('text',{class:'nlab',x:0,y:up?-31:33,'text-anchor':'middle'},g);n.textContent=c.name;
+      const tt=el('title',{},g);tt.textContent=`${c.name} (${p.nation})\nPopulation: ${popTxt(pop)}`;
+      if(UI.targeting&&UI.targeting.filter(c))g.classList.add('targetable');
+      if(UI.chosenCities&&UI.chosenCities.includes(c.id))g.classList.add('chosen');});});
+}
+function siteSpot(p,carrier){return carrier==='sub'||carrier==='ship'?SEA[p.num]:SITE[p.num];}
+function siteGraphic(p,carrier){const [x,y]=siteSpot(p,carrier);const g=el('g',{transform:`translate(${x},${y})`},L.sites);
+  el('ellipse',{cx:0,cy:0,rx:26,ry:11,fill:'none',stroke:p.color,'stroke-width':1.5,'stroke-dasharray':'3 3',class:'pulse'},g);
+  const key={rocket:'s_rocket',space:'s_space',plane:'s_plane',ship:'s_ship',sub:'s_sub'}[W[carrier].type];useSpr(key,0,0,g);
+  const tx=el('text',{x:0,y:carrier==='ship'||carrier==='sub'?-14:-36,'text-anchor':'middle',class:'plab',style:'font-size:8px'},g);tx.textContent=W[carrier].name;el('use',{href:'#i-warn',x:-4-W[carrier].name.length*2.4-9,y:(carrier==='ship'||carrier==='sub'?-14:-36)-8,width:9,height:9},g);}
+
+/* ---- HUD ---- */
+function renderHUD(){const p=human();
+  $('iFunds').textContent=money(p.money);
+  $('bTech').style.width=(p.tech.size/TECH.length*100)+'%';$('bProp').style.width=p.religion+'%';
+  $('bPop').style.width=(worldPop()?popOf(p)/worldPop()*100:0)+'%';$('bSpy').style.width=Math.min(100,p.spyReady)+'%';
+  $('iPop').innerHTML=`<span>${ico('pop')}${popTxt(popOf(p))}</span><span>${ico('resources')}+${money(incomeOf(p))} / turn</span>`;
+  $('iScore').innerHTML=ico('trophy')+p.score;$('turnLbl').innerHTML=ico('turn')+'TURN '+G.turn+' · '+['EASY','NORMAL','HARD'][G.diff];
+  document.querySelectorAll('.abtn').forEach(b=>{const a=b.dataset.a;const used=G.queue.some(q=>q&&q.type===a);const bio=p.bio.actions.includes(a);
+    b.classList.toggle('done',used);b.classList.toggle('sel',UI.menu===a);b.classList.toggle('dis',bio||UI.busy);b.querySelector('.bio').innerHTML=bio?ico('bio'):'';});
+  for(let i=0;i<2;i++){const t=$('tube'+i),q=G.queue[i];t.className='tube'+(q?(q.type==='skip'?' skip':' full'):'');
+    t.innerHTML=q?`${ico(ACT_ICON[q.type])}<span>${q.type==='skip'?'SKIP':ANAME[q.type]+(q.mode==='prepare'?' (PREP)':'')}</span>`:`<span class="tempty">EMPTY</span>`;}
+  const ready=G.queue[0]&&G.queue[1]&&!G.pendingForHuman.length&&!UI.busy;$('confirm').className=ready?'ready':(UI.busy?'off':'');
+  renderLeaders();renderIntel();renderLog();renderStock();
+}
+function renderIntel(){const host=$('intel');host.innerHTML='';
+  G.players.forEach(p=>{const pre=p.pre.status==='ready'?`<div class="ialert">${ico('warn')}${ico(wIcon(p.pre.carrier))}<span>PREPARING ${W[p.pre.carrier].name}</span></div>`:'';
+    const cf=!p.human&&p.cease[0]>0?`<span class="chip cf2">${ico('whiteflag')}${p.cease[0]}</span>`:'';
+    const mood=!p.human?`<span class="chip" title="${p.leader} ${moodOf(p.regard[0])[0]}">${ico(moodIcon(p.regard[0]))}</span>`:'';
+    host.appendChild(h(`<div class="irow ${p.alive?'':'gone'}"><div class="in"><span class="sw" style="background:${p.color}"></span>${p.nation}${p.human?' (YOU)':''}${p.alive?'':ico('skull')}<span style="margin-left:auto;display:flex;gap:3px">${mood}${cf}</span></div>
+      <div class="istats"><span title="Population">${ico('pop')}${popOf(p)}M</span><span title="Funds">${ico('money')}${Math.round(p.money)}M</span><span title="Propaganda power">${ico('propaganda')}${p.religion}%</span>
+      <span title="Technologies">${ico('tech')}${p.tech.size}</span><span title="Arsenal strength">${ico('rocket')}${stockStrength(p)}</span></div>${pre}</div>`));});}
+function renderStock(){const p=human();const host=$('stock');if(!host)return;
+  host.innerHTML=WPN.map(w=>{const inv=techOK(p,w.id),bio=p.bio.weapons.includes(w.id),n=p.stock[w.id];
+    return `<div class="stile ${inv?'':'locked'} ${n?'has':''} ${bio?'biod':''}" data-w="${w.id}" title="${w.name}${inv?'':' (not invented)'}${bio?' — contaminated':''}">${ico(wIcon(w))}<b>${inv?n:''}</b>${inv?'':ico('lock','lk')}${bio?ico('bio','lk'):''}${lvlMax(w)?`<i>${w.lvl}</i>`:''}</div>`;}).join('');
+  host.querySelectorAll('.stile').forEach(t=>t.onclick=()=>{if(!UI.busy&&!G.over)openAction(techOK(p,t.dataset.w)?'production':'research');});}
+function renderLog(){const host=$('log');let html='';let lt=null;
+  for(let i=G.log.length-1;i>=0&&i>G.log.length-60;i--){const l=G.log[i];if(l.t!==lt){html+=`<div class="lt">TURN ${l.t}</div>`;lt=l.t;}html+=`<div class="lrow">${ico(l.ic||'eye')}<span>${l.s}</span></div>`;}
+  host.innerHTML=html;}
+function showMessages(list){const box=$('msgBox');box.innerHTML=list.map(m=>`<div class="mrow ${m.cls||''}">${ico(m.ic||msgIcon(m.s))}<span>${m.s}</span></div>`).join('')||`<div class="mrow">${ico('help')}<span>Select 2 actions from the main panel.</span></div>`;box.scrollTop=0;}
+function ticker(s){$('ticker').textContent=s;}
+
+/* ================== MENUS ================== */
+function committed(exclude){return G.queue.reduce((s,q,i)=>s+(q&&i!==exclude&&q.cost?q.cost:0),0);}
+function slotFor(type){let i=G.queue.findIndex(q=>q&&q.type===type);if(i>=0)return i;i=G.queue.findIndex(q=>!q||q.type==='skip');return i;}
+function openAction(type,preset){if(UI.busy||G.over)return;const p=human();
+  if(p.bio.actions.includes(type)){ticker('BIOHAZARD: '+ANAME[type]+' is contaminated by a biohazard this turn.');return;}
+  const slot=slotFor(type);if(slot<0){ticker('Both action slots are used. Click an action tube to cancel it first.');return;}
+  UI.menu=type;UI.slot=slot;const existing=G.queue[slot]&&G.queue[slot].type===type?G.queue[slot]:null;
+  UI.draft=existing?JSON.parse(JSON.stringify(existing)):Object.assign({type},preset||{});
+  if(type==='production'&&!UI.draft.orders)UI.draft.orders={};
+  if(type==='research'&&!UI.draft.techs)UI.draft.techs=[];
+  if(type==='prepared'&&!UI.draft.mode){UI.draft.mode=p.pre.status==='ready'?'launch':'prepare';if(UI.draft.mode==='launch')UI.draft.strikes=[];}
+  if(type==='diplomacy'&&UI.draft.option==null)UI.draft.option=0;
+  drawMenu();renderHUD();}
+function closeMenu(){UI.menu=null;UI.draft=null;UI.targeting=null;UI.chosenCities=null;$('menuHost').innerHTML='';renderMap();renderHUD();}
+function acceptDraft(){const d=UI.draft;if(d.type==='production'){d.cost=Object.entries(d.orders).reduce((s,[k,v])=>s+W[k].cost*v,0);}
+  if(d.type==='research')d.cost=d.techs.reduce((s,t)=>s+T[t].cost,0);
+  if(d.type==='diplomacy')d.cost=DIPLO[d.option][0]==='offer'?DIPLO[d.option][2]:0;
+  G.queue[UI.slot]=d;Snd.click();closeMenu();if(document.body.classList.contains('mob'))$('bottomPanel').scrollIntoView({block:'nearest',behavior:'smooth'});}
+function menuShell(title,body,canAccept,extraFoot){const budget=human().money-committed(UI.slot);
+  return `<div class="menu"><div class="mh"><span class="mhi">${ico(ACT_ICON[UI.draft&&UI.draft.type]||'flag')}</span>${title}<span class="bud">${ico('money')}${money(budget)}</span></div><div class="mb">${body}</div>
+  <div class="mf"><button class="mbtn grey" id="mCancel">${ico('cross')}CANCEL</button>${extraFoot||''}<button class="mbtn" id="mAccept" ${canAccept?'':'disabled'}>${ico('check')}ACCEPT</button></div></div>`;}
+function bindShell(){$('mCancel').onclick=()=>{Snd.click();closeMenu();};const a=$('mAccept');if(a)a.onclick=()=>{if(!a.disabled)acceptDraft();};}
+function enemyCityFilter(){const p=human();return c=>{const o=G.players[c.owner];return o!==p&&o.alive&&c.pop>0&&!ceased(p,o);};}
+function startTargeting(filter,cb,msg){UI.targeting={filter,cb};$('menuHost').innerHTML=`<div id="banner">${ico('target')}${msg||'SELECT AN ENEMY CITY ON THE MAP'} <button class="mbtn grey" id="tCancel">BACK</button></div>`;
+  $('tCancel').onclick=()=>{UI.targeting=null;drawMenu();renderMap();};renderMap();if(document.body.classList.contains('mob'))$('screen').scrollIntoView({block:'center',behavior:'smooth'});}
+function onCityClick(id){if(!UI.targeting)return;const c=G.players[Math.floor(id/5)].cities[id%5];
+  if(!UI.targeting.filter(c)){const o=G.players[c.owner];ticker(o.human?'That is your own city.':(ceased(human(),o)?'You have a ceasefire with '+o.nation+'.':'Invalid target.'));return;}
+  const cb=UI.targeting.cb;UI.targeting=null;Snd.click();cb(c);drawMenu();renderMap();}
+function cityLabel(id){const c=G.players[Math.floor(id/5)].cities[id%5];const o=G.players[c.owner];return `<b style="color:${shade(o.color,.3)}">${c.name}</b> (${o.nation}) — ${popTxt(c.pop)}`;}
+function wchips(w){let c='';if(w.kills&&w.kills<9999)c+=`<span class="chip">${ico('skull')}${w.kills}M</span>`;if(w.type==='satellite')c+=`<span class="chip">${ico('skull')}CITY</span>`;
+  if(w.cat==='carrier'){c+=w.ctr?`<span class="chip" title="Stopped by ${W[w.ctr].name}">${ico(wIcon(w.ctr))}</span>`:`<span class="chip good" title="Cannot be intercepted">${ico('defense')}</span>`;c+=`<span class="chip" title="Max payload level">${ico('warhead')}${w.lvl}</span>`;}
+  if(w.type==='bioload')c+=`<span class="chip">${ico('bio')}</span>`;return c;}
+function wcard(w,p,sel,extra,dis){const mx=lvlMax(w);return `<div class="wcard ${sel?'sel':''} ${dis?'dis':''}" data-w="${w.id}"><div class="wico">${ico(wIcon(w))}</div>
+  <div class="wtx"><div class="wn">${w.name}</div>${mx?pips(w.lvl,mx):''}<div class="wchips">${wchips(w)}</div><div class="ws">${extra||''}</div></div><div class="wi">x${p.stock[w.id]}</div></div>`;}
+function drawMenu(){const p=human(),d=UI.draft,host=$('menuHost');if(!d)return;
+  UI.chosenCities=null;let html='';const budget=p.money-committed(UI.slot);
+  switch(d.type){
+  case 'resources':{html=menuShell('RESOURCE MENU',`<div class="row" style="gap:16px;align-items:flex-start"><div style="width:170px">${resourceArt()}</div>
+    <div style="flex:1"><div class="box"><h4>RESOURCE INFORMATION</h4>Population: <b>${popTxt(popOf(p))}</b><br>Resource: <b>OIL & MINERALS</b></div>
+    <div class="box" style="border-color:#5a3a10"><h4>ESTIMATED INCOME</h4><div class="big" style="color:var(--or2)">${money(incomeOf(p))}</div></div>
+    <p class="note">Your economy only earns money when you choose RESOURCES. Income grows with your population — protect your cities and steal citizens with propaganda.</p></div></div>`,true);break;}
+  case 'production':{let rows='';let tot=0;for(const k in d.orders)tot+=W[k].cost*d.orders[k];
+    for(let g=1;g<=8;g++){const ws=WPN.filter(w=>w.grp===g&&techOK(p,w.id));if(!ws.length)continue;rows+=`<tr class="cat"><td colspan="5">${ico(wIcon(ws[0]))}${GROUPS[g]}</td></tr>`;
+      for(const w of ws){const o=d.orders[w.id]||0;const bio=p.bio.weapons.includes(w.id);const canAdd=!bio&&p.stock[w.id]+o<DV.stockCap&&tot+w.cost<=budget;
+        rows+=`<tr><td class="pn">${ico(wIcon(w))}<span>${w.name}</span>${bio?ico('bio'):''}</td><td>${money(w.cost)}</td><td>stock ${p.stock[w.id]}/${DV.stockCap}</td>
+        <td><button class="pm" data-m="${w.id}" ${o?'':'disabled'}>−</button> <b style="display:inline-block;width:14px;text-align:center">${o}</b> <button class="pm" data-p="${w.id}" ${canAdd?'':'disabled'}>+</button></td>
+        <td>${wchips(w)}</td></tr>`;}}
+    html=menuShell('PRODUCTION MENU',`<table class="prod"><tr><th>WEAPON</th><th>${ico('money')}COST</th><th>STOCK</th><th>ORDER</th><th>INFO</th></tr>${rows}</table>
+      <div class="box" style="margin-top:8px">Total order: <b style="color:var(--or2)">${money(tot)}</b> <span class="note">· weapons are delivered at the end of the turn · max ${DV.stockCap} of each in stock</span></div>`,tot>0);
+    host.innerHTML=html;bindShell();host.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{d.orders[b.dataset.p]=(d.orders[b.dataset.p]||0)+1;Snd.click();drawMenu();});
+    host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{d.orders[b.dataset.m]--;if(!d.orders[b.dataset.m])delete d.orders[b.dataset.m];drawMenu();});return;}
+  case 'research':{const tot=d.techs.reduce((s,t)=>s+T[t].cost,0);let cols='';
+    for(let g=1;g<=8;g++){const ts=TECH.filter(t=>t.grp===g);let boxes='';
+      for(let l=1;l<=4;l++){const t=ts[l-1];if(!t){boxes+='<div class="tbox empty"></div>';continue;}
+        const inv=p.tech.has(t.id),sel=d.techs.includes(t.id),reqOK=!t.req||p.tech.has(t.req);const av=!inv&&reqOK&&(sel||tot+t.cost<=budget);
+        boxes+=`<div class="tbox ${inv?'inv':sel?'sel':av?'av':'lock'}" data-t="${t.id}"><span class="tico">${ico(tIcon(t))}</span><span class="tn">${t.name}</span><b>${inv?ico('check'):(av||sel?'':ico('lock'))+'$'+t.cost+'M'}</b></div>`;}
+      cols+=`<div class="tcol"><h5>${GROUPS[g]}</h5>${boxes}</div>`;}
+    html=menuShell('TECHNOLOGY MENU',`<div class="tgrid">${cols}</div><div class="box" style="margin-top:4px">Research cost: <b style="color:var(--or2)">${money(tot)}</b>
+      <span class="note"> · green = invented · orange = available · inventions complete at the end of the turn</span></div>`,d.techs.length>0);
+    host.innerHTML=html;bindShell();host.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;if(b.classList.contains('inv')||b.classList.contains('lock'))return;
+      const i=d.techs.indexOf(id);if(i>=0)d.techs.splice(i,1);else d.techs.push(id);Snd.click();drawMenu();});return;}
+  case 'media':{const add=relAdd(p);html=menuShell('MASS MEDIA MENU',`<div class="row" style="gap:16px;align-items:flex-start"><div style="width:170px">${mediaArt()}</div><div style="flex:1">
+    <div class="box"><h4>PROPAGANDA POWER</h4><div class="big">${p.religion}%</div><div class="bar"><i><u style="width:${p.religion}%"></u></i></div></div>
+    <div class="box"><h4>THIS ACTION</h4>TV, radio and newspapers raise your propaganda power by <b class="good">+${add}%</b> (max 100%).</div>
+    <p class="note">Propaganda power decays 5–10% every turn. The higher it is compared to an enemy's, the more citizens your PROPAGANDA steals from them — and a nation at 100% is immune to enemy propaganda.</p></div></div>`,p.religion<100);break;}
+  case 'direct':{const ws=WPN.filter(w=>w.cat==='conventional'&&techOK(p,w.id));
+    const cards=ws.map(w=>wcard(w,p,d.wid===w.id,w.type==='spy'?'steals money, weapons & tech':'kills up to '+w.kills+'M',!usable(p,w.id))).join('');
+    if(d.city!=null)UI.chosenCities=[d.city];
+    html=menuShell('DIRECT ATTACK MENU',`<div class="box"><h4>1. CHOOSE A UNIT</h4><div class="wgrid">${cards||'<span class="warn">No units. Research & produce soldiers or spies first.</span>'}</div></div>
+      <div class="box"><h4>2. TARGET CITY</h4>${d.city!=null?cityLabel(d.city):'<span class="note">No target selected.</span>'} <button class="mbtn or" id="pickT" style="margin-left:8px" ${d.wid?'':'disabled'}>SELECT TARGET</button></div>
+      <p class="note">Ground units land by boat and fight in the streets. They cannot be stopped by anti-air or anti-rocket defense.</p>`,d.wid&&d.city!=null);
+    host.innerHTML=html;bindShell();host.querySelectorAll('.wcard:not(.dis)').forEach(b=>b.onclick=()=>{d.wid=b.dataset.w;Snd.click();drawMenu();});
+    const pt=$('pickT');if(pt)pt.onclick=()=>startTargeting(enemyCityFilter(),c=>{d.city=c.id;});return;}
+  case 'prepared':{
+    if(d.mode==='prepare'){const cs=WPN.filter(w=>w.cat==='carrier'&&techOK(p,w.id));
+      const cards=cs.map(w=>{const pl=payloadsFor(p,w.id);return wcard(w,p,d.carrier===w.id,(w.ctr?'stopped by '+W[w.ctr].name:'cannot be intercepted')+'<br>'+(pl.length?'<span class="good">payloads ready: '+pl.length+'</span>':'<span class="warn">no payload in stock</span>')+(w.id==='ship'?'<br>3 strikes':''),!usable(p,w.id));}).join('');
+      html=menuShell('PREPARED ATTACK MENU',`<div class="box"><h4>STEP 1 OF 2 — PREPARE A CARRIER</h4><div class="wgrid">${cards}</div></div>
+       <p class="note">A prepared attack takes two turns. This turn your carrier is moved into position (enemies can see it and prepare defenses). NEXT turn choose PREPARED ATTACK again to load a payload and pick a target — otherwise the carrier is lost.<br>
+       Rockets carry payloads up to their megaton level · Fighter jets up to level 2, bombers up to 4 · Submarines (unstoppable) and aircraft carriers (3 targets) up to level 3 · Space rockets carry SATELLITES that wipe out an entire city.</p>`,!!d.carrier);
+      host.innerHTML=html;bindShell();host.querySelectorAll('.wcard:not(.dis)').forEach(b=>b.onclick=()=>{d.carrier=b.dataset.w;Snd.click();drawMenu();});return;}
+    const car=W[p.pre.carrier];const max=car.id==='ship'?3:1;const pls=WPN.filter(w=>w.cat==='payload'&&compat(car.id,w.id)&&techOK(p,w.id));
+    const usedCount=id=>d.strikes.filter(s=>s.payload===id).length;
+    const cards=pls.map(w=>wcard(w,p,d.cur===w.id,(w.type==='satellite'?'destroys whole city':'kills up to '+w.kills+'M')+(w.type==='bioload'?'<br>contaminates enemy':''),!usable(p,w.id)||p.stock[w.id]-usedCount(w.id)<=0)).join('');
+    const target=d.strikes.length?G.players[Math.floor(d.strikes[0].city/5)]:null;
+    UI.chosenCities=d.strikes.map(s=>s.city);
+    const list=d.strikes.map((s,i)=>`<div class="srow">${ico(wIcon(s.payload))}${i+1}. ${W[s.payload].name} → ${cityLabel(s.city)} <button class="pm" data-rm="${i}">${ico('cross')}</button></div>`).join('');
+    html=menuShell('PREPARED ATTACK MENU',`<div class="box"><h4>STEP 2 OF 2 — ${car.name} IS READY</h4>Choose a payload, then select the target city${max>1?' (up to 3 cities of ONE nation)':''}.</div>
+      <div class="box"><h4>PAYLOAD</h4><div class="wgrid">${cards||'<span class="warn">No compatible payload in stock! Produce one this turn, or the carrier will be lost.</span>'}</div></div>
+      <div class="box"><h4>STRIKES ${d.strikes.length}/${max}</h4>${list||'<span class="note">none</span>'} <button class="mbtn or" id="pickT" style="margin-top:6px" ${d.cur&&d.strikes.length<max?'':'disabled'}>SELECT TARGET</button></div>`,d.strikes.length>0);
+    host.innerHTML=html;bindShell();host.querySelectorAll('.wcard:not(.dis)').forEach(b=>b.onclick=()=>{d.cur=b.dataset.w;Snd.click();drawMenu();});
+    host.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{d.strikes.splice(+b.dataset.rm,1);drawMenu();});
+    const pt=$('pickT');if(pt)pt.onclick=()=>{const f0=enemyCityFilter();startTargeting(c=>f0(c)&&(!target||c.owner===target.num)&&!d.strikes.some(s=>s.city===c.id),
+      c=>{d.strikes.push({payload:d.cur,city:c.id});if(p.stock[d.cur]-usedCount(d.cur)<=0)d.cur=null;});};return;}
+  case 'defense':{const ws=WPN.filter(w=>w.cat==='anti');const threats=alive().filter(q=>q!==p&&q.pre.status==='ready');
+    const tl=threats.map(q=>`<div class="warn srow">${ico('warn')}${ico(wIcon(q.pre.carrier))} ${q.nation} has a <b>${W[q.pre.carrier].name}</b> ready — ${W[q.pre.carrier].ctr?'counter with '+W[W[q.pre.carrier].ctr].name:'<b>cannot be intercepted!</b>'}</div>`).join('');
+    html=menuShell('DEFENSE MENU',`<div class="box"><h4>SATELLITE INTEL</h4>${tl||'<span class="good">No enemy carriers are prepared right now.</span>'}</div>
+      <div class="box"><h4>ACTIVATE DEFENSE (THIS TURN)</h4><div class="wgrid">${ws.map(w=>wcard(w,p,d.wid===w.id,w.id==='antiAir'?'shoots down fighters, bombers<br>& carrier planes':'shoots down rockets',!usable(p,w.id))).join('')}</div></div>
+      <p class="note">An active defense stops ~8 out of 9 matching attacks against you this turn (each aircraft-carrier strike has a 1 in 3 chance to be shot down). Submarines and space rockets cannot be intercepted.</p>`,!!d.wid);
+    host.innerHTML=html;bindShell();host.querySelectorAll('.wcard:not(.dis)').forEach(b=>b.onclick=()=>{d.wid=b.dataset.w;Snd.click();drawMenu();});return;}
+  case 'propaganda':{let est='';if(d.city!=null){UI.chosenCities=[d.city];const c=G.players[Math.floor(d.city/5)].cities[d.city%5];est=`<br>Estimated gain: <b class="good">${popTxt(propagandaGain(p,G.players[c.owner],c))}</b> citizens`;}
+    html=menuShell('PROPAGANDA MENU',`<div class="row" style="gap:16px;align-items:flex-start"><div style="width:150px">${mediaArt()}</div><div style="flex:1">
+      <div class="box"><h4>YOUR PROPAGANDA POWER</h4><div class="big">${p.religion}%</div></div>
+      <div class="box"><h4>TARGET CITY</h4>${d.city!=null?cityLabel(d.city)+est:'<span class="note">No target selected.</span>'}<br><button class="mbtn or" id="pickT" style="margin-top:6px">SELECT TARGET</button></div>
+      <p class="note">Beam your propaganda into an enemy city to make its citizens defect to you. Works best when your propaganda power is higher than theirs.</p>
+      <div class="box">${alive().filter(q=>q!==p).map(q=>`<div><span style="color:${shade(q.color,.3)}">${q.nation}</span>: ${q.religion}%</div>`).join('')}</div></div></div>`,d.city!=null);
+    host.innerHTML=html;bindShell();$('pickT').onclick=()=>startTargeting(enemyCityFilter(),c=>{d.city=c.id;});return;}
+  case 'diplomacy':{const opp=alive().filter(q=>q!==p);if(d.leader==null&&opp.length)d.leader=opp[0].num;const q=G.players[d.leader];
+    const lc=opp.map(o=>{const m=moodOf(o.regard[0]);const dis=o.cease[0]>0||p.offered[o.num];return `<div class="wcard ${d.leader===o.num?'sel':''}" data-l="${o.num}"><div class="pt">${portraitSVG(o,38)}</div>
+      <div><div class="wn">${o.leader}</div><div class="ws">${o.nation}<br><span style="color:${m[1]}">${ico(moodIcon(o.regard[0]))}${m[0]}</span>${o.cease[0]>0?'<br><span style="color:#7dd3ff">ceasefire '+o.cease[0]+'</span>':''}</div></div></div>`;}).join('');
+    const opts=DIPLO.map((o,i)=>{const afford=o[0]==='offer'?o[2]<=budget:true;return `<div class="wcard ${d.option===i?'sel':''} ${afford?'':'dis'}" data-o="${i}"><div class="wico">${ico(o[0]==='offer'?'diplomacy':'demand')}</div><div class="wtx"><div class="wn">${o[0]==='offer'?'OFFER':'DEMAND'} ${money(o[2])}</div>
+      <div class="ws">${ico('whiteflag')}${o[1]} turns · ${o[0]==='offer'?'you pay':'they pay'}</div></div></div>`;}).join('');
+    const blocked=q&&(q.cease[0]>0||p.offered[q.num]);
+    html=menuShell('DIPLOMACY MENU',`<div class="box"><h4>WORLD LEADER</h4><div class="lchoose">${lc}</div></div><div class="box"><h4>PROPOSAL</h4><div class="dopt">${opts}</div></div>
+      <p class="note">${blocked?'<span class="warn">You already have a ceasefire or a pending proposal with this leader.</span>':'During a ceasefire neither side can attack or use propaganda on the other. Their answer arrives at the end of the turn. Generous offers and a good mood make acceptance more likely; demands work when you are much stronger.'}</p>`,q&&!blocked&&(DIPLO[d.option][0]!=='offer'||DIPLO[d.option][2]<=budget));
+    host.innerHTML=html;bindShell();host.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{d.leader=+b.dataset.l;Snd.click();drawMenu();});
+    host.querySelectorAll('[data-o]:not(.dis)').forEach(b=>b.onclick=()=>{d.option=+b.dataset.o;Snd.click();drawMenu();});return;}
+  }
+  host.innerHTML=html;bindShell();renderMap();
+}
+function resourceArt(){return `<svg viewBox="0 0 170 150" width="170"><rect x="0" y="120" width="170" height="30" fill="#3a3226"/><ellipse cx="45" cy="118" rx="30" ry="8" fill="#555"/>
+ <rect x="20" y="70" width="50" height="48" fill="#6b7178" stroke="#222"/><rect x="22" y="78" width="46" height="6" fill="#4a4f55"/><rect x="22" y="94" width="46" height="6" fill="#4a4f55"/>
+ <text x="45" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#222">OIL</text>
+ <path d="M100 120 L120 40 L140 120" stroke="#444" stroke-width="5" fill="none"/><path d="M106 95 L134 95 M110 75 L130 75 M114 58 L126 58" stroke="#444" stroke-width="3"/>
+ <path d="M75 40 L150 25" stroke="#2c2c2c" stroke-width="8"/><circle cx="120" cy="33" r="6" fill="#777"/><path d="M150 25 Q162 28 160 42 L156 60" stroke="#2c2c2c" stroke-width="5" fill="none"/>
+ <rect x="150" y="60" width="12" height="60" fill="#555"/></svg>`;}
+function mediaArt(){return `<svg viewBox="0 0 170 150" width="100%"><rect x="70" y="40" width="10" height="100" fill="#666"/><path d="M60 140 L75 30 L90 140" stroke="#888" stroke-width="3" fill="none"/>
+ <path d="M64 110 L86 110 M67 85 L83 85 M70 60 L80 60" stroke="#888" stroke-width="2"/><circle cx="75" cy="28" r="6" fill="#ff3b1f"/>
+ <g fill="none" stroke="#f7931e" stroke-width="3" opacity=".9"><path d="M95 20 Q105 28 95 38"/><path d="M103 12 Q118 28 103 44"/><path d="M55 20 Q45 28 55 38"/><path d="M47 12 Q32 28 47 44"/></g>
+ <rect x="105" y="95" width="50" height="38" rx="4" fill="#2b3036" stroke="#111"/><rect x="110" y="100" width="40" height="27" fill="#1f6e9c"/></svg>`;}
+
+/* ---- tubes / confirm ---- */
+function tubeClick(i){if(UI.busy||G.over)return;const q=G.queue[i];
+  if(!q){G.queue[i]={type:'skip'};Snd.click();}else{G.queue[i]=null;Snd.click();}if(UI.menu)closeMenu();else renderHUD();}
+async function confirmTurn(){if(UI.busy||G.over)return;if(!(G.queue[0]&&G.queue[1])){ticker('Select two actions first (click an empty tube to skip it).');return;}
+  if(G.pendingForHuman.length){showPending();return;}
+  const p=human();p.actions=G.queue.filter(q=>q&&q.type!=='skip').map(q=>JSON.parse(JSON.stringify(q)));
+  // validate money
+  let need=committed(-1);if(need>p.money){ticker('Not enough funds for your actions.');return;}
+  G.queue=[null,null];closeMenu();
+  for(const ai of alive())if(!ai.human)aiPlan(ai);
+  const humanActs=p.actions.map(a=>ANAME[a.type]).join(' + ')||'nothing';
+  UI.busy=true;renderHUD();if(document.body.classList.contains('mob'))$('screen').scrollIntoView({block:'center',behavior:'smooth'});ticker('Turn '+G.turn+': '+humanActs+' — resolving...');
+  resolveTurn();
+  await playEvents(G.events,G.before);
+  UI.busy=false;renderMap();
+  showMessages(G.lastMsgs);ticker(G.lastMsgs.find(m=>m.cls==='m-bad')?.s||G.lastMsgs[0]?.s||'Turn complete.');
+  renderHUD();
+  if(G.over){endScreen();return;}
+  beginPlanning();
+}
+function beginPlanning(){const p=human();
+  if(p.pre.status==='ready')ticker('Your '+W[p.pre.carrier].name+' is ready! Use PREPARED ATTACK this turn or it will be lost.');
+  if(p.bio.actions.length)G.lastMsgs.push({ic:'bio',s:'Biohazard: '+p.bio.actions.map(a=>ANAME[a]).join(', ')+' disabled this turn.',cls:'m-bad'});
+  showMessages(G.lastMsgs);renderMap();renderHUD();if(G.pendingForHuman.length)showPending();}
+function showPending(){const pd=G.pendingForHuman[0];if(!pd)return;const q=G.players[pd.from];const o=DIPLO[pd.option];const p=human();
+  const can=o[0]==='offer'||p.money>=o[2];
+  const txt=o[0]==='offer'?`offers you <b class="good">${money(o[2])}</b> for a <b>${o[1]}-turn ceasefire</b>.`:`demands <b class="warn">${money(o[2])}</b> from you for a <b>${o[1]}-turn ceasefire</b>.`;
+  const ov=h(`<div class="overlay"><div class="dlg" style="width:520px"><div class="mh">DIPLOMATIC MESSAGE</div><div class="mb"><div class="row" style="gap:14px"><div style="width:70px;height:76px;border:2px solid #000">${portraitSVG(q)}</div>
+    <div><b style="color:${shade(q.color,.3)}">${q.leader}</b> of the <b>${q.nation}</b> ${txt}<br><br><span class="note">Mood: ${moodOf(q.regard[0])[0]}. ${!can?'<span class="warn">You cannot afford this.</span>':''}</span></div></div></div>
+    <div class="mf"><button class="mbtn grey" id="dRej">REJECT</button><button class="mbtn" id="dAcc" ${can?'':'disabled'}>ACCEPT</button></div></div></div>`);
+  $('overlayHost').appendChild(ov);
+  const done=ok=>{G.pendingForHuman.shift();const msgs=[];settleDiplomacy(q,p,pd.option,ok,(pl,s,c)=>{if(pl.human)msgs.push({s,cls:c});});
+    if(!ok)msgs.push({s:'You rejected the proposal from '+q.nation+'.',cls:'m-info'});
+    G.lastMsgs=G.lastMsgs.concat(msgs);ov.remove();showMessages(G.lastMsgs);renderHUD();if(G.pendingForHuman.length)showPending();};
+  $('dAcc').onclick=()=>done(true);$('dRej').onclick=()=>done(false);}
+
+/* ================== FX ENGINE (canvas particles) ================== */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const qpt=(a,b,hgt,t)=>{const c=[(a[0]+b[0])/2,(a[1]+b[1])/2-hgt];return [(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];};
+const FX={parts:[],actors:[],burning:{},img:{},shadow:{},tx:{},ptx:{},gt:0,ctx:null,last:0,clouds:[],shake:0,on:false};
+const imgOf=src=>{const i=new Image();i.src=src;return i;};
+const fxOff=()=>UI.headless||UI.speed>=99||!FX.on;
+function darkCopy(i,cb){const make=()=>{const k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');x.drawImage(i,0,0);
+  x.globalCompositeOperation='source-in';x.fillStyle='#000';x.fillRect(0,0,k.width,k.height);cb(k);};if(i.complete&&i.width)make();else i.addEventListener('load',make);}
+function fxInit(){const cv=$('fx');let ctx=null;try{ctx=cv.getContext('2d');}catch(e){}if(!ctx||UI.headless)return;
+  FX.ctx=ctx;cv.width=1600;cv.height=1200;FX.on=true;
+  const blob=(c,hard)=>{const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(hard?.55:.3,`rgba(${c},${hard?.85:.55})`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return k;};
+  FX.tx={fire:blob('255,128,32'),hot:blob('255,238,180'),smoke:blob('74,70,66'),dsmoke:blob('34,32,30'),lsmoke:blob('205,203,200'),gas:blob('128,232,74'),
+    water:blob('236,248,252'),dust:blob('160,140,108'),blue:blob('140,210,255')};
+  for(const k of ['jet','bomber','ship','sub','boat','tank']){FX.img[k]=imgOf(ASSETS[k]);darkCopy(FX.img[k],c=>FX.shadow[k]=c);}
+  const TINT={smoke:'92,88,84',dsmoke:'40,38,36',lsmoke:'214,212,208',gas:'120,225,70',water:'240,250,252',dust:'170,150,118',fire:'255,140,50'};
+  ASSETS.puffs.forEach((u,vi)=>{const im=imgOf(u);im.onload=()=>{for(const k in TINT){const cv2=document.createElement('canvas');cv2.width=cv2.height=96;const x=cv2.getContext('2d');
+    x.drawImage(im,0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${TINT[k]})`;x.fillRect(0,0,96,96);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);
+    (FX.ptx[k]=FX.ptx[k]||[])[vi]=cv2;}};});
+  FX.glint=imgOf(ASSETS.glint);const lm=imgOf(ASSETS.landmask);lm.onload=()=>{const k=document.createElement('canvas');k.width=400;k.height=300;const x=k.getContext('2d');x.drawImage(lm,0,0);
+    const d=x.getImageData(0,0,400,300);for(let i=0;i<d.data.length;i+=4){const a=255-d.data[i];d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=a;}x.putImageData(d,0,0);FX.seaMask=k;
+    FX.seaOff=document.createElement('canvas');FX.seaOff.width=800;FX.seaOff.height=600;};
+  FX.cloudImgs=ASSETS.clouds.map(u=>{const o={i:imgOf(u),sh:null};darkCopy(o.i,c=>o.sh=c);return o;});
+  for(let k=0;k<6;k++)FX.clouds.push({x:Math.random()*1000-200,y:Math.random()*560-60,s:.4+Math.random()*.5,v:2.5+Math.random()*3.5,i:k%4});
+  requestAnimationFrame(fxLoop);}
+function spawn(o){if(!FX.on)return;if(FX.parts.length>1400)return;FX.parts.push(Object.assign({t:0,vx:0,vy:0,ay:0,drag:0,size:6,grow:0,a:1,life:1,tx:'smoke',comp:'source-over',v:(Math.random()*4)|0,r:Math.random()*6.28,spin:(Math.random()-.5)*.6},o));}
+function fxLoop(now){requestAnimationFrame(fxLoop);const dt=Math.min(.05,(now-(FX.last||now))/1000);FX.last=now;if(document.hidden)return;
+  const c=FX.ctx;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,800,600);
+  if(FX.shake>0){FX.shake=Math.max(0,FX.shake-dt*18);c.translate((Math.random()-.5)*FX.shake,(Math.random()-.5)*FX.shake);}
+  if(G){for(const p of G.players)for(const ct of p.cities){const b=FX.burning[ct.id]>now;const ruin=ct.pop<=0;
+    if(!b&&!ruin)continue;const r=Math.random();
+    if(r<(ruin?.035:.16))spawn({x:ct.x+(Math.random()-.5)*16,y:ct.y-2,vx:5+Math.random()*4,vy:-10-Math.random()*8,size:2,grow:6,a:ruin?.28:.5,life:3.2,tx:ruin?'smoke':'dsmoke'});
+    if(b&&r<.07)spawn({x:ct.x+(Math.random()-.5)*16,y:ct.y+Math.random()*4,vy:-9,size:2.6,grow:1,a:.9,life:.45,tx:'fire',comp:'lighter'});}}
+  // cloud shadows then clouds
+  if(FX.seaMask&&FX.glint.complete){FX.gt+=dt;const o=FX.seaOff,x=o.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,800,600);
+    const pat=x.createPattern(FX.glint,'repeat');for(let l=0;l<2;l++){x.save();x.globalAlpha=l?.6:1;x.translate((FX.gt*(l?-7:5))%256,(FX.gt*(l?3:-2))%256);x.fillStyle=pat;x.fillRect(-256,-256,1312,1112);x.restore();}
+    x.globalCompositeOperation='destination-in';x.drawImage(FX.seaMask,0,0,800,600);
+    c.globalCompositeOperation='lighter';c.globalAlpha=.16+.06*Math.sin(FX.gt*1.3);c.drawImage(o,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;}
+  for(const cl of FX.clouds){cl.x+=cl.v*dt;const ci=FX.cloudImgs[cl.i];const w=420*cl.s,h=250*cl.s;if(cl.x>820){cl.x=-w-20;cl.y=Math.random()*560-60;}
+    if(ci.sh){c.globalAlpha=.13;c.drawImage(ci.sh,cl.x+34,cl.y+46,w,h);}}
+  // particles
+  const P=FX.parts;for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;if(p.t<0)continue;if(p.t>=p.life){P.splice(i,1);continue;}
+    const k=Math.pow(1-Math.min(.99,p.drag),dt);p.vx*=k;p.vy*=k;p.vy+=p.ay*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.size=Math.max(.1,p.size+p.grow*dt);
+    const f=p.t/p.life;c.globalCompositeOperation=p.comp;c.globalAlpha=Math.max(0,p.a*(1-f*f)*(p.fadeIn?Math.min(1,f*6):1));
+    if(p.type==='ring'){c.strokeStyle=p.color||'#fff';c.lineWidth=p.lw||2;c.beginPath();c.arc(p.x,p.y,p.size,0,6.3);c.stroke();}
+    else if(p.type==='line'){c.strokeStyle=p.color||'#ffd27a';c.lineWidth=p.lw||1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);c.stroke();}
+    else{const s=p.size;const pv=FX.ptx[p.tx==='hot'?'':p.tx];
+      if(pv&&pv.length&&p.tx!=='hot'&&s>2.5){const im=pv[(p.v||0)%pv.length]||pv[0];c.save();c.translate(p.x,p.y);c.rotate((p.r||0)+p.t*(p.spin||0));c.drawImage(im,-s*1.15,-s*1.15,s*2.3,s*2.3);c.restore();}
+      else c.drawImage(FX.tx[p.tx],p.x-s,p.y-s,s*2,s*2);}}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  for(let i=FX.actors.length-1;i>=0;i--){const a=FX.actors[i];c.save();let r;try{r=a(now,c,dt);}catch(e){r=false;(FX.err=FX.err||[]).push(String(e&&e.stack||e));}c.restore();if(r===false)FX.actors.splice(i,1);}
+  for(const cl of FX.clouds){const ci=FX.cloudImgs[cl.i];if(!ci.i.complete)continue;c.globalAlpha=.42;c.drawImage(ci.i,cl.x,cl.y,420*cl.s,250*cl.s);}
+  c.globalAlpha=1;}
+function actor(ms,draw){if(fxOff())return Promise.resolve();ms/=UI.speed;
+  return new Promise(res=>{let t0=null;FX.actors.push((now,c,dt)=>{if(t0==null)t0=now;const k=Math.min(1,(now-t0)/ms);draw(k,c,dt);if(k>=1){res();return false;}});});}
+function drawSprite(c,key,x,y,ang,w,h,alpha,shadowOff){const im=FX.img[key];if(!im||!im.complete)return;
+  if(shadowOff&&FX.shadow[key]){c.save();c.globalAlpha=.28;c.translate(x+shadowOff[0],y+shadowOff[1]);c.rotate(ang);c.drawImage(FX.shadow[key],-w/2,-h/2,w,h);c.restore();}
+  c.save();c.globalAlpha=alpha==null?1:alpha;c.translate(x,y);c.rotate(ang);c.drawImage(im,-w/2,-h/2,w,h);c.restore();}
+function floatText(x,y,txt,col,size,icon){if(UI.headless)return;size=size||14;const g=el('g',{},L.top);
+  const t=el('text',{x:icon?x+size*.6:x,y,'text-anchor':'middle',fill:col,'font-size':size,'font-weight':'bold',stroke:'#000','stroke-width':3,'paint-order':'stroke','font-family':'Verdana'},g);t.textContent=txt;
+  if(icon){const w=txt.length*size*.6;el('use',{href:'#i-'+icon,x:x-w/2-size*.75,y:y-size*1.05,width:size*1.35,height:size*1.35},g);}
+  const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/1700);g.setAttribute('transform',`translate(0,${-30*k})`);g.setAttribute('opacity',k<.7?1:1-(k-.7)/.3);if(k<1)requestAnimationFrame(step);else g.remove();};requestAnimationFrame(step);}
+function explode(x,y,size,kind,cityId){if(fxOff())return Promise.resolve();
+  Snd.boom(size);FX.shake=Math.max(FX.shake,Math.min(12,size/4));if(cityId!=null)FX.burning[cityId]=performance.now()+30000;
+  const bio=kind==='bio',nuke=kind==='nuke';
+  spawn({x,y,size:size*(nuke?3.2:1.7),grow:size*2.2,a:1,life:nuke?.7:.32,tx:'hot',comp:'lighter'});
+  spawn({x,y,type:'ring',size:size*.3,grow:size*(nuke?5:3.2),a:.75,life:nuke?1.2:.6,color:bio?'rgba(170,255,120,.9)':'rgba(255,255,255,.9)',lw:nuke?3:1.6});
+  spawn({x,y:y+2,type:'ring',size:size*.2,grow:size*1.6,a:.5,life:.9,color:'rgba(120,100,80,.8)',lw:4});
+  const nf=Math.round(12+size*.9);
+  for(let i=0;i<nf;i++){const a=Math.random()*6.28,sp=size*(.8+Math.random()*2.2);
+    spawn({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.55-size*.6,drag:.92,size:size*(.18+Math.random()*.25),grow:size*.55,a:.95,life:.45+Math.random()*.55,tx:bio?'gas':(Math.random()<.3?'hot':'fire'),comp:'lighter'});}
+  const ns=Math.round(10+size*.8);
+  for(let i=0;i<ns;i++){const a=Math.random()*6.28,sp=size*(.3+Math.random());
+    spawn({t:-Math.random()*.45,x:x+Math.cos(a)*size*.35,y:y+Math.sin(a)*size*.2,vx:Math.cos(a)*sp*.6+4,vy:-size*(.25+Math.random()*.6),drag:.65,size:size*.22,grow:size*.42,
+      a:bio?.32:.62,life:2.2+Math.random()*2.2,tx:bio?'gas':(Math.random()<.55?'smoke':'dsmoke')});}
+  for(let i=0;i<16;i++){const a=Math.random()*6.28,sp=60+Math.random()*140;spawn({x,y,type:'line',vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,ay:170,life:.5+Math.random()*.5,a:1,color:'#ffcf6a',lw:1.1,comp:'lighter'});}
+  for(let i=0;i<10;i++){const a=Math.random()*6.28,sp=40+Math.random()*80;spawn({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,ay:200,size:1.2,life:.8,a:1,tx:'dsmoke'});}
+  if(bio)for(let i=0;i<34;i++){const a=Math.random()*6.28;spawn({t:-Math.random()*.9,x:x+Math.cos(a)*size*.4,y:y+Math.sin(a)*size*.25,vx:Math.cos(a)*16,vy:Math.sin(a)*8,drag:.3,size:size*.3,grow:size*.35,a:.3,life:4+Math.random()*2,tx:'gas',fadeIn:1});}
+  if(nuke)mushroom(x,y,size);
+  return sleep((nuke?1100:650)/UI.speed);}
+function mushroom(x,y,size){const capY=y-size*1.45;let t0=null;
+  FX.actors.push((now,c)=>{if(t0==null)t0=now;const k=(now-t0)/1800;if(k>1)return false;
+    for(let i=0;i<3;i++){const yy=y-(y-capY)*Math.min(1,k*1.5)*Math.random();const hot=k<.35;
+      spawn({x:x+(Math.random()-.5)*size*.22,y:yy,vx:(Math.random()-.5)*6,vy:-size*.45,drag:.8,size:size*.15,grow:size*.12,a:.7,life:2.4,tx:hot?'fire':'smoke',comp:hot?'lighter':'source-over'});}
+    for(let i=0;i<4;i++){const a=Math.random()*6.28;const hot=k<.3;
+      spawn({x:x+Math.cos(a)*size*.35*k,y:capY+Math.sin(a)*size*.14,vx:Math.cos(a)*size*.75,vy:Math.sin(a)*size*.16-size*.1,drag:1.3,size:size*.26,grow:size*.33,a:.7,life:2.8,
+        tx:hot?'fire':(Math.random()<.5?'smoke':'lsmoke'),comp:hot?'lighter':'source-over'});}});
+  actor(650,(k,c)=>{c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,240,210,${.65*(1-k)})`;c.fillRect(-20,-20,840,640);});}
+function fxMissile(a,b,hgt,ms,color,cut,big){const end=cut||1;const at=t=>hgt?qpt(a,b,hgt,t):[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  if(fxOff())return Promise.resolve(at(end));Snd.whoosh();
+  return actor(ms,(k,c)=>{const t=ease(k)*end;const p=at(t),p2=at(Math.min(1,t+.01));const ang=Math.atan2(p2[1]-p[1],p2[0]-p[0]);
+    spawn({x:p[0]-Math.cos(ang)*8,y:p[1]-Math.sin(ang)*8,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,size:1.4,grow:big?8:5,a:.55,life:big?2.6:1.7,tx:'lsmoke'});
+    const L=big?14:9;c.translate(p[0],p[1]);c.rotate(ang);
+    c.globalCompositeOperation='lighter';const fl=8+Math.random()*6;c.drawImage(FX.tx.fire,-L-fl,-4,fl+2,8);c.drawImage(FX.tx.hot,-L-5,-2.5,6,5);c.globalCompositeOperation='source-over';
+    const g=c.createLinearGradient(0,-2,0,2);g.addColorStop(0,'#fff');g.addColorStop(.5,'#d8dcdf');g.addColorStop(1,'#7c8288');c.fillStyle=g;
+    c.beginPath();c.moveTo(-L,-1.7);c.lineTo(L*.55,-1.7);c.quadraticCurveTo(L,-1.4,L+2.5,0);c.quadraticCurveTo(L,1.4,L*.55,1.7);c.lineTo(-L,1.7);c.closePath();c.fill();
+    c.fillStyle=color;c.fillRect(L*.25,-1.7,2.2,3.4);c.fillStyle='#4a4f55';c.beginPath();c.moveTo(-L+3,-1.7);c.lineTo(-L-2,-4.5);c.lineTo(-L,-1.7);c.moveTo(-L+3,1.7);c.lineTo(-L-2,4.5);c.lineTo(-L,1.7);c.fill();
+  }).then(()=>at(end));}
+function fxPlane(a,b,ms,key,cut){const end=cut||1;const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];if(fxOff())return Promise.resolve(at(end));Snd.jet();
+  const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);const w=key==='bomber'?40:32,h=key==='bomber'?33:24;
+  return actor(ms,(k,c)=>{const p=at(k*end);
+    if(Math.random()<.7){for(const s of[-1,1])spawn({x:p[0]-Math.cos(ang)*8+Math.sin(ang)*s*9,y:p[1]-Math.sin(ang)*8-Math.cos(ang)*s*9,size:.8,grow:2.5,a:.35,life:1.4,tx:'lsmoke'});}
+    drawSprite(c,key,p[0],p[1],ang,w,h,1,[14,22]);}).then(()=>at(end));}
+function fxBomb(x,y){return actor(380,(k,c)=>{c.fillStyle='#222';c.beginPath();c.arc(x,y-18*(1-k),1.6,0,7);c.fill();});}
+function fxShipIn(to,key,ms){if(fxOff())return Promise.resolve();const from=[to[0]-80,to[1]+10];const w=key==='ship'?66:44,h=key==='ship'?22:18;let done=false;
+  const p=actor(ms,(k,c)=>{const x=from[0]+(to[0]-from[0])*ease(k),y=from[1]+(to[1]-from[1])*ease(k);if(Math.random()<.6)spawn({x:x-w/2,y:y+(Math.random()-.5)*4,vx:-6,size:2,grow:5,a:.5,life:1.4,tx:'water'});
+    drawSprite(c,key,x,y,Math.atan2(to[1]-from[1],to[0]-from[0]),w,h,key==='sub'?k:1);});
+  // keep it on screen afterwards for a moment
+  p.then(()=>{const t0=performance.now();FX.actors.push((now,c)=>{const k=(now-t0)/(2200/UI.speed);if(k>1)return false;drawSprite(c,key,to[0],to[1],Math.atan2(to[1]-from[1],to[0]-from[0]),w,h,1-Math.max(0,k-.6)/.4);});});
+  return p;}
+function fxBeam(x,y){Snd.laser();return actor(750,(k,c)=>{const w=2+11*Math.sin(k*Math.PI);c.globalCompositeOperation='lighter';
+  const g=c.createLinearGradient(x-w*2,0,x+w*2,0);g.addColorStop(0,'rgba(120,200,255,0)');g.addColorStop(.5,'rgba(235,250,255,.95)');g.addColorStop(1,'rgba(120,200,255,0)');
+  c.fillStyle=g;c.fillRect(x-w*2,-10,w*4,y+10);c.drawImage(FX.tx.hot,x-w*3,y-w*3,w*6,w*6);c.drawImage(FX.tx.blue,x-w*5,y-w*5,w*10,w*10);});}
+function fxPropaganda(a,b,color){Snd.laser();return actor(1300,(k,c)=>{const t=Math.min(1,k*1.7);const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+  c.globalCompositeOperation='lighter';c.strokeStyle=color;const fade=1-Math.max(0,k-.7)/.3;c.lineCap='round';
+  c.globalAlpha=.25*fade;c.lineWidth=9;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(x,y);c.stroke();
+  c.globalAlpha=.9*fade;c.lineWidth=2.2;c.setLineDash([9,7]);c.lineDashOffset=-k*160;c.stroke();
+  if(k>.55&&Math.random()<.25)spawn({x:b[0],y:b[1],type:'ring',size:4,grow:45,a:.8,life:.7,color,lw:2,comp:'lighter'});});}
+function fxRings(x,y,color,n){for(let i=0;i<n;i++)spawn({t:-i*.25,x,y,type:'ring',size:4,grow:50,a:.8,life:.9,color,lw:2.2,comp:'lighter'});return sleep(600/UI.speed);}
+async function fxLanding(p,from,to,w,cityId){if(fxOff())return;
+  const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);const beach=[from[0]+(to[0]-from[0])*.5,from[1]+(to[1]-from[1])*.5];const start=[from[0]-Math.cos(ang)*50,from[1]-Math.sin(ang)*50];
+  await actor(900,(k,c)=>{const x=start[0]+(beach[0]-start[0])*ease(k),y=start[1]+(beach[1]-start[1])*ease(k);
+    if(Math.random()<.7)spawn({x:x-Math.cos(ang)*12,y:y-Math.sin(ang)*12,size:1.5,grow:5,a:.55,life:1.2,tx:'water'});drawSprite(c,'boat',x,y,ang,26,12,1,[3,5]);});
+  const tank=w.lvl>=3;const n=tank?(w.lvl===4?4:3):w.lvl+3;const units=[...Array(n)].map((_,i)=>({ox:(i-(n-1)/2)*7+R(-2,2),oy:R(-3,5),ph:Math.random()*6}));
+  const pos=(u,k)=>[beach[0]+(to[0]+u.ox-beach[0])*k,beach[1]+(to[1]+14+u.oy-beach[1])*k];
+  const drawU=(c,k)=>{for(const u of units){const [x,y]=pos(u,k);
+    if(tank){drawSprite(c,'tank',x,y,ang,13,10,1,[2,3]);}
+    else{c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+1.5,y+2,2.4,1.1,0,0,7);c.fill();const bob=Math.sin(u.ph+k*30)*.5;
+      c.fillStyle='#3d4630';c.fillRect(x-1.3,y-3.2+bob,2.6,3.6);c.fillStyle=p.color;c.beginPath();c.arc(x,y-4.2+bob,1.4,0,7);c.fill();}}};
+  await actor(1000,(k,c)=>{drawU(c,ease(k));if(Math.random()<.3){const u=pick(units);const q=pos(u,ease(k));spawn({x:q[0],y:q[1]+1,size:1.2,grow:3,a:.35,life:.8,tx:'dust'});}});
+  await actor(1100,(k,c)=>{drawU(c,1);if(Math.random()<.55){const u=pick(units);const q=pos(u,1);const tx=to[0]+R(-14,14),ty=to[1]+R(-14,4);const a2=Math.atan2(ty-q[1],tx-q[0]);
+      spawn({x:q[0],y:q[1]-3,size:tank?3:1.6,a:1,life:.08,tx:'hot',comp:'lighter'});spawn({x:q[0],y:q[1]-3,type:'line',vx:Math.cos(a2)*300,vy:Math.sin(a2)*300,life:.12,a:1,color:'#ffe08a',lw:.8,comp:'lighter'});
+      if(Math.random()<.4)Snd.gun();}
+    if(Math.random()<(tank?.12:.05)){const ex=to[0]+R(-14,14),ey=to[1]+R(-12,6);spawn({x:ex,y:ey,size:4,grow:12,a:.9,life:.35,tx:'fire',comp:'lighter'});spawn({x:ex,y:ey,size:3,grow:9,vy:-10,a:.5,life:2,tx:'smoke'});}});
+  FX.burning[cityId]=performance.now()+18000;}
+function fxSpy(a,b){return actor(1100,(k,c)=>{const p=qpt(a,b,40,ease(k));c.globalAlpha=.85;c.fillStyle='#111';c.beginPath();c.arc(p[0],p[1],3,0,7);c.fill();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.8;c.stroke();if(Math.random()<.4)spawn({x:p[0],y:p[1],size:1.5,grow:2,a:.3,life:.6,tx:'dsmoke'});});}
+
+async function playEvents(E,before){if(UI.headless)return;const disp=Object.assign({},before);renderMap(disp);
+  const pause=ms=>UI.speed>=99?null:sleep(ms/UI.speed);
+  const hitCity=(c,cas,size,kind)=>{const ex=explode(c.x,c.y-6,size,kind,c.id);disp[c.id]=Math.max(0,disp[c.id]-cas);renderMap(disp);
+    floatText(c.x,c.y-26,'-'+popTxt(cas),'#ff5a3a',13,'skull');return ex;};
+  for(const e of E){const p=e.p;if(UI.speed>=99)break;
+    if(e.k==='res'){const s=SITE[p.num];floatText(s[0],s[1]-10,'+$'+e.v+'M','#ffd21e',13,'money');Snd.coin();await pause(260);}
+    else if(e.k==='media'){const s=SITE[p.num];await fxRings(s[0],s[1],'rgba(255,170,60,.9)',3);}
+    else if(e.k==='factory'||e.k==='lab'){const s=SITE[p.num];floatText(s[0],s[1],e.k==='factory'?'PRODUCTION':'RESEARCH','#8fd3ff',10,e.k==='factory'?'production':'research');await pause(220);}
+    else if(e.k==='defense'){const s=SITE[p.num];floatText(s[0],s[1]-20,W[e.wid].name+' ACTIVE','#9be04f',10,e.wid);fxRings(s[0],s[1],'rgba(140,255,120,.8)',1);await pause(250);}
+    else if(e.k==='prepare'){const s=siteSpot(p,e.carrier);siteGraphic(p,e.carrier);for(let i=0;i<14;i++)spawn({x:s[0]+R(-20,20),y:s[1]+R(-6,8),vx:R(-10,10),vy:-6,size:2,grow:6,a:.5,life:1.6,tx:'dust'});
+      floatText(s[0],s[1]-42,'PREPARING '+W[e.carrier].name,'#ff7a5c',11,'warn');Snd.click();await pause(650);}
+    else if(e.k==='strike'){const car=W[e.carrier];const t=car.type;let from=SITE[p.num];
+      if(t==='sub'||t==='ship'){from=SEA[e.strikes[0].b.num];await fxShipIn(from,t,1100);}
+      for(const s of e.strikes){const c=s.city,to=[c.x,c.y-6];const pl=W[s.payload];
+        const size=pl.type==='satellite'?62:Math.min(56,10+pl.kills/3.2);const kind=pl.type==='bioload'?'bio':(pl.type==='satellite'||pl.lvl>=4?'nuke':'he');
+        if(t==='space'){await fxMissile(from,[from[0]+40,-30],60,1100,p.color,1,true);await sleep(250/UI.speed);await fxBeam(to[0],to[1]);await hitCity(c,s.cas,size,'nuke');continue;}
+        const air=t==='plane'||t==='ship';const key=t==='plane'&&car.lvl>=4?'bomber':'jet';const hgt=air?0:Math.max(60,Math.hypot(to[0]-from[0],to[1]-from[1])*.45);
+        if(s.blocked){const meetT=.72;const meet=air?[from[0]+(to[0]-from[0])*meetT,from[1]+(to[1]-from[1])*meetT]:qpt(from,to,hgt,meetT);
+          const att=air?fxPlane(from,to,1400,key,meetT):fxMissile(from,to,hgt,1400,p.color,meetT);await sleep(650/UI.speed);
+          await fxMissile(SITE[s.b.num],meet,50,650,'#9be04f');await att;await explode(meet[0],meet[1],13,'flak');floatText(meet[0],meet[1]-12,'INTERCEPTED','#9be04f',12,'defense');continue;}
+        if(air){await fxPlane(from,to,1300,key);await fxBomb(to[0],to[1]);}else await fxMissile(from,to,hgt,1400,p.color,1,pl.lvl>=3);
+        await hitCity(c,s.cas,size,kind);}}
+    else if(e.k==='land'){const c=e.city;await fxLanding(p,SEA[e.b.num],[c.x,c.y],W[e.wid],c.id);disp[c.id]=Math.max(0,disp[c.id]-e.cas);renderMap(disp);
+      floatText(c.x,c.y-26,'-'+popTxt(e.cas),'#ff5a3a',12,'skull');await pause(200);}
+    else if(e.k==='spy'){const c=e.city;await fxSpy(SITE[p.num],[c.x,c.y]);floatText(c.x,c.y-18,'-$'+e.m+'M','#ffd21e',12,'spy');Snd.coin();await pause(300);}
+    else if(e.k==='prop'){const c=e.city;await fxPropaganda(SITE[p.num],[c.x,c.y-10],p.color);disp[c.id]=Math.max(0,disp[c.id]-e.v);
+      floatText(c.x,c.y-22,'-'+e.v+'M defect','#ffb347',11,'propaganda');const mine=p.cities.filter(x=>x.pop>=1);mine.forEach(x=>disp[x.id]+=Math.round(e.v/mine.length));renderMap(disp);}
+    else if(e.k==='dip'){await fxPlane(SITE[p.num],SITE[e.q.num],1000,'jet');}
+  }
+  await pause(400);
+}
+
+/* ================== SOUND (synthesised) ================== */
+const Snd=(()=>{let ctx=null;const ok=()=>{if(!UI.sound||UI.headless||UI.speed>=99)return null;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}return ctx;};
+  const noise=(dur,freq,vol)=>{const c=ok();if(!c)return;const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=c.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start();};
+  const tone=(f1,f2,dur,type,vol)=>{const c=ok();if(!c)return;const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,c.currentTime);o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+dur);
+    const g=c.createGain();g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur);};
+  return {boom:s=>noise(.4+s/60,300+s*6,.5),whoosh:()=>noise(.6,1800,.08),gun:()=>noise(.06,3000,.15),click:()=>tone(900,600,.05,'square',.04),coin:()=>tone(900,1500,.15,'triangle',.06),laser:()=>tone(1200,300,.5,'sawtooth',.04),jet:()=>noise(1.2,700,.07)};})();
+
+/* ================== SCREENS ================== */
+function titleScreen(){const host=$('overlayHost');host.innerHTML='';
+  const st={diff:1,opp:4,color:COLORS[0]};
+  const ov=h(`<div class="overlay" id="titleScreen"><div class="dlg" style="width:700px"><div class="mh">NEW GAME SETUP</div><div class="mb">
+    <div style="text-align:center;margin:6px 0 14px"><h1>WORLD <em>DOMINION</em> II</h1><div class="note" style="margin-top:6px">A turn-based strategy game of rockets, spies, propaganda and diplomacy. Two actions per turn — make them count, commander.</div></div>
+    <b>DIFFICULTY</b><div class="opt" id="oDiff"></div><b>YOUR NATION'S COLOR</b><div class="opt" id="oCol"></div><b>NUMBER OF ENEMY WORLD LEADERS</b><div class="opt" id="oOpp"></div>
+    </div><div class="mf"><button class="mbtn grey" id="tHelp">HOW TO PLAY</button><button class="mbtn or" id="tStart" style="min-width:150px">START GAME</button></div></div></div>`);
+  host.appendChild(ov);
+  const draw=()=>{$('oDiff').innerHTML=['EASY','NORMAL','HARD'].map((d,i)=>`<div class="wcard tcard ${st.diff===i?'sel':''}" data-d="${i}"><span class="stars">${ico('star').repeat(i+1)}</span>${d}</div>`).join('');
+    $('oCol').innerHTML=COLORS.map((c,i)=>`<div class="colorsw ${st.color===c?'sel':''}" data-c="${i}" style="background:${c[1]}" title="${NATION_NAMES[c[0]]}"></div>`).join('')+`<span class="note" style="align-self:center;margin-left:8px">${NATION_NAMES[st.color[0]]}</span>`;
+    $('oOpp').innerHTML=[1,2,3,4].map(n=>`<div class="wcard tcard ${st.opp===n?'sel':''}" data-o="${n}"><span class="stars">${ico('leader').repeat(n)}</span>${n} ${n>1?'RIVALS':'RIVAL'}</div>`).join('');
+    ov.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.diff=+b.dataset.d;draw();});ov.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.color=COLORS[+b.dataset.c];draw();});
+    ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{st.opp=+b.dataset.o;draw();});};draw();
+  $('tHelp').onclick=helpScreen;$('tStart').onclick=()=>{Snd.click();ov.remove();startGame({diff:st.diff,opponents:st.opp,color:st.color});};}
+function startGame(opts){newGame(opts);G.started=true;G.queue=[null,null];buildMap();buildButtons();
+  G.lastMsgs=[{s:'Welcome to World Dominion II, commander. Please select 2 actions from the left menu.',cls:'m-info'},
+   {s:'Tip: choose RESOURCES to earn money, PRODUCTION to build weapons, TECHNOLOGY to unlock better ones.',cls:''}];
+  ticker('Welcome to World Dominion II, commander');beginPlanning();}
+function endScreen(){const win=G.over==='win';const p=human();
+  const ov=h(`<div class="overlay"><div class="dlg" style="width:520px"><div class="mh">${win?'WORLD DOMINATION ACHIEVED!':'YOUR NATION HAS FALLEN'}</div><div class="mb" style="text-align:center">
+    <div style="font:900 40px Impact;color:${win?'#9be04f':'#ff5a3a'};margin:10px 0">${win?'VICTORY':'DEFEAT'}</div>
+    <div class="note">${win?'Every rival nation has been wiped out. The world is yours, commander.':'Your last city has been destroyed.'}</div>
+    <div class="box" style="margin-top:14px;text-align:left">Turns played: <b>${G.turn-1}</b><br>Final population: <b>${popTxt(popOf(p))}</b><br>Final score: <b style="color:var(--or2)">${p.score}</b></div></div>
+    <div class="mf"><button class="mbtn or" id="eNew">NEW GAME</button></div></div></div>`);
+  $('overlayHost').appendChild(ov);$('eNew').onclick=titleScreen;}
+function helpScreen(){const ov=h(`<div class="overlay" style="z-index:60"><div class="dlg" style="width:760px"><div class="mh">HOW TO PLAY</div><div class="mb help">
+  <p><b>Goal:</b> reduce the population of every enemy nation to zero. You lose when your own population is gone.</p>
+  <h3>Each turn</h3><p>Pick <b>two different actions</b> from the main panel. They fill the FIRST and SECOND ACTION tubes (click a tube to cancel it, or click an empty tube to skip). Press <b>CONFIRM</b>. All nations then act at the same time and the battles play out on the map.</p>
+  <h3>The nine actions</h3><ul>
+  <li><b>RESOURCES</b>: earn money (population ÷ ${DV.playerDiv[1]} on Normal). This is your main source of income.</li>
+  <li><b>PRODUCTION</b>: buy weapons (max ${DV.stockCap} of each). Delivered at the end of the turn.</li>
+  <li><b>TECHNOLOGY</b>: invent new weapon levels: rockets, warheads, bioloads, infantry, spies, aircraft, special carriers.</li>
+  <li><b>MASS MEDIA</b>: raises your propaganda power (it decays every turn).</li>
+  <li><b>DIRECT ATTACK</b>: land soldiers, seals, tanks or special units in an enemy city, or send a spy to steal money, weapons and technology.</li>
+  <li><b>PREPARED ATTACK</b>: takes 2 turns. Turn 1: prepare a carrier (rocket, plane, submarine, aircraft carrier, space rocket). Turn 2: load a payload (warhead / bioload / satellite) and strike.</li>
+  <li><b>DEFENSE</b>: activate ANTI ROCKET or ANTI AIR for this turn. Watch the INTELLIGENCE panel for enemy preparations.</li>
+  <li><b>PROPAGANDA</b>: steal citizens from an enemy city. It works better the higher your propaganda power is compared to theirs.</li>
+  <li><b>DIPLOMACY</b>: offer money for a ceasefire, or demand money. During a ceasefire neither side can attack the other.</li></ul>
+  <h3>Weapons</h3><table><tr><td>Warhead 10/25/50/95 MEG</td><td>kills up to 15 / 40 / 90 / 150 M</td></tr><tr><td>Bioload 10/25/50/95 MEG</td><td>kills 10 / 35 / 60 / 80 M and disables the victim's actions & weapons next turn</td></tr>
+  <tr><td>Soldier / Seals / Tank / Special</td><td>kills up to 4 / 10 / 21 / 35 M — cannot be intercepted</td></tr><tr><td>Satellite (via space rocket)</td><td>destroys a whole city</td></tr>
+  <tr><td>Rocket level N</td><td>carries payloads up to level N · stopped by Anti Rocket</td></tr><tr><td>Fighter / Bomber</td><td>carry up to level 2 / 4 · stopped by Anti Air</td></tr>
+  <tr><td>Submarine</td><td>carries up to level 3 · cannot be intercepted</td></tr><tr><td>Aircraft carrier</td><td>3 strikes (up to level 3) on one nation · each can be shot down by Anti Air</td></tr></table>
+  <h3>World leaders</h3><p>Each leader has a mood towards you (bar under the portrait, from hate to love). Attacks and propaganda make them angry; time and diplomacy calm them down. Angry leaders target you first. Click a portrait to open diplomacy.</p>
+  </div><div class="mf"><button class="mbtn or" id="hClose">CLOSE</button></div></div></div>`);$('overlayHost').appendChild(ov);$('hClose').onclick=()=>ov.remove();}
+
+/* ================== BOOT ================== */
+function fit(){const vw=Math.min(innerWidth,screen.width||1e9,document.documentElement.clientWidth||1e9),vh=Math.min(innerHeight,screen.height||1e9);const s=Math.min(vw/1100,vh/800);const mob=s<0.72;document.body.classList.toggle('mob',mob);$('stage').style.transform=mob?'':`translate(-50%,-50%) scale(${s})`;}
+function boot(){document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.toggle('on',x===b));$('intel').style.display=b.dataset.t==='intel'?'':'none';$('log').style.display=b.dataset.t==='log'?'':'none';});
+  iconSprite();$('bHelp').innerHTML=ico('help')+'HELP';$('bNew').innerHTML=ico('flag')+'NEW GAME';$('fIco').innerHTML=ico('money');
+  document.querySelectorAll('.bar b[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ico(b.dataset.i)));$('confirm').innerHTML='<span>'+ico('check')+'CONFIRM</span>';document.documentElement.style.setProperty('--metal',`url(${ASSETS.metal})`);fit();fxInit();addEventListener('resize',fit);
+  $('tube0').onclick=()=>tubeClick(0);$('tube1').onclick=()=>tubeClick(1);$('confirm').onclick=confirmTurn;
+  $('bHelp').onclick=helpScreen;$('bNew').onclick=()=>{if(!G||G.over||!G.started){titleScreen();return;}const ov=h(`<div class="overlay"><div class="dlg" style="width:420px"><div class="mh">NEW GAME</div><div class="mb">Abandon this war and start a new game?</div><div class="mf"><button class="mbtn grey" id="nNo">NO</button><button class="mbtn or" id="nYes">YES</button></div></div></div>`);
+    $('overlayHost').appendChild(ov);$('nNo').onclick=()=>ov.remove();$('nYes').onclick=()=>{ov.remove();titleScreen();};};
+  const lblSound=()=>$('bSound').innerHTML=ico(UI.sound?'sound':'mute')+'SOUND';lblSound();$('bSound').onclick=()=>{UI.sound=!UI.sound;lblSound();};
+  const speeds=[1,2,4,99];$('bSpeed').onclick=()=>{UI.speed=speeds[(speeds.indexOf(UI.speed)+1)%speeds.length];lblSpeed();};const lblSpeed=()=>$('bSpeed').innerHTML=ico('speed')+(UI.speed>=99?'SKIP':UI.speed+'x');lblSpeed();
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(UI.targeting){UI.targeting=null;drawMenu();renderMap();}else if(UI.menu)closeMenu();}
+    if(e.key==='Enter'&&!UI.menu&&!document.querySelector('.overlay'))confirmTurn();});
+  // placeholder world behind title
+  const start=data=>{if(data&&data.g&&restore(data.g))return;
+    newGame({diff:1,opponents:4,color:COLORS[0]});G.queue=[null,null];buildMap();buildButtons();renderMap();renderHUD();titleScreen();};
+  const hot=window.claude&&window.claude.hot;
+  if(hot){try{hot.snapshot(()=>({g:G&&G.started?serialize():null}));}catch(e){}}
+  if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});}
+function serialize(){return JSON.stringify(G,(k,v)=>k==='events'||k==='before'?undefined:v instanceof Set?{__set:[...v]}:v);}
+function restore(str){try{const g=JSON.parse(str,(k,v)=>v&&v.__set?new Set(v.__set):v);if(!g||!g.players)return false;G=g;G.queue=[null,null];
+  buildMap();buildButtons();if(G.over){renderMap();renderHUD();endScreen();}else beginPlanning();return true;}catch(e){return false;}}
+window.__wd={get G(){return G;},newGame,aiPlan,resolveTurn,UI,human,alive,popOf,FX,serialize:()=>serialize(),restore:x=>restore(x)};
+if(!window.__NOBOOT)boot();
+</script>
+</body>
+</html>
